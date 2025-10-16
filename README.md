@@ -18,7 +18,7 @@ Non-negotiable, governing principles and development guidelines for the project.
 
 ```
 /speckit.constitution  
-Pick 3 principles for static web apps using vanilla HTML/CSS/JS, no frameworks, minimal dependencies, no unit tests, no smoke tests.
+Pick 3 principles for simple, one-page static web apps using vanilla HTML/CSS/JS, no frameworks, minimal dependencies, no unit tests, no smoke tests.
 ```
 
 ```
