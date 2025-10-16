@@ -14,14 +14,11 @@ and disallowed operations in CLM.
 1. MUST RUN (every time, before editing or executing scripts):
   `powershell -NoProfile -Command "Get-ChildItem -Path '.specify\\scripts\\powershell\\*.ps1' | Unblock-File"`
   This clears the downloaded-file (Zone.Identifier) block on every script in `.specify/scripts/powershell` so edits and static analysis are not interfered with by OS-level blocks.
-2. Read all scripts in `.specify/scripts/powershell/` and identify any non-CLM-safe  constructs while still in read-only mode.
-3. Propose minimal, deterministic fixes that keep behavior unchanged and document the rationale before applying them.
-4. Apply the approved fixes, keeping edits incremental and well-commented.
-5. Do NOT run any smoke tests from this agent. Do NOT execute repository scripts that may modify system state or require credentials. The agent should produce edits and recommendations only; a trusted human operator should run any verification or smoke tests locally.
+2. Read all scripts in `.specify/scripts/powershell/`, identify any non-CLM-safe constructs and apply minimal, deterministic fixes that keep behavior unchanged and document the rationale before applying them.
+4. Do NOT run any smoke tests from this agent. Do NOT execute repository scripts that may modify system state or require credentials. The agent should produce edits and recommendations only; a trusted human operator should run any verification or smoke tests locally.
 
 ## Goals
 
-- Ensure scripts do not rely on PSCustomObject conversions that fail in CLM.
 - Ensure scripts do not rely on PSCustomObject conversions that fail in CLM.
 - Ensure scripts are compatible with PowerShell 5.1 (the common baseline for CI/legacy hosts): avoid language/features introduced in PowerShell Core/7+ (for example, experimental operators, some newer cmdlet parameter behaviors, or implicit JSON conversion differences). When in doubt, prefer constructs that are valid in PowerShell 5.1.
 - Avoid ConvertTo-Json on complex objects; if JSON is required, build JSON
