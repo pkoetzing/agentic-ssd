@@ -34,6 +34,16 @@ Neon-lit, single-player Tetris you can play in a browser.
 ```
 
 ```
+/specify.spec
+
+Spot Market Challenge
+- A time-based game where users try to "buy low, sell high" based on simulated spot prices.
+- A price chart updates every few seconds.
+- User clicks "Buy" or "Sell" at any time.
+- Score based on profit margin.
+- Demonstrates volatility and timing in intraday trading.
+```
+
 /speckit.specify
 Mirror manuals hosted below given start urls into a local output path so the manuals are fully navigable offline. For each start URL, crawl only pages in the same path scope and download their HTML and same-site assets (CSS, JS, images, fonts). Rewrite internal links and asset references to local relative paths and save content under local output path, preserving the online relative structure. The site requires login via a login page with credentials from .env (dotenv). Additional configuration parameters are set in config.json in the project root. The output path has to be cleared before each run to avoid stale content. 
 ```
