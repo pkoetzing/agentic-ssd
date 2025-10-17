@@ -2,7 +2,7 @@
 
 **Feature**: Spot Market Challenge
 **Date**: 2025-10-17
-**Branch**: `002-spot-market-challenge`
+**Branch**: `002-grok-market-challenge`
 
 ## Overview
 
@@ -22,7 +22,7 @@ This guide helps developers get started with the Spot Market Challenge trading s
 agentic-ssd/
 ├── index.html          # The game (create this file)
 ├── specs/
-│   └── 002-spot-market-challenge/
+│   └── 002-grok-market-challenge/
 │       ├── spec.md         # Feature specification
 │       ├── plan.md         # This implementation plan
 │       ├── research.md     # Technology decisions

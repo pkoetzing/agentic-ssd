@@ -1,6 +1,6 @@
 # Feature Specification: Spot Market Challenge
 
-**Feature Branch**: `002-spot-market-challenge`  
+**Feature Branch**: `002-grok-market-challenge`  
 **Created**: 2025-10-17  
 **Status**: Draft  
 **Input**: User description: "A time-based game where users try to 'buy low, sell high' based on simulated spot prices. A price chart updates every few seconds. User clicks 'Buy' or 'Sell' at any time. Score based on profit margin. Demonstrates volatility and timing in intraday trading."

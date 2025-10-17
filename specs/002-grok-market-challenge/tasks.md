@@ -1,6 +1,6 @@
 # Tasks: Spot Market Challenge
 
-**Input**: Design documents from `/specs/002-spot-market-challenge/`
+**Input**: Design documents from `/specs/002-grok-market-challenge/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
 **Verification**: Follow the manual browser checklist defined in plan.md. Automated tests are out of scope unless the constitution is amended.
