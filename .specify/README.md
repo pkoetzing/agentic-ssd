@@ -18,12 +18,7 @@ Non-negotiable, governing principles and development guidelines for the project.
 
 ```
 /speckit.constitution  
-Pick 3 principles for simple, one-page static web apps using vanilla HTML/CSS/JS, no frameworks, minimal dependencies, no unit tests, no smoke test, fast delivery.
-```
-
-```
-/speckit.constitution  
-A Python script without a user interface or command line arguments, but with a config.json file in the project root. Each project must have its own virtual environment in the .venv folder and a pyproject.toml file in the root folder. Each project must be installed in editable mode. Logging and pytest unit tests are required, but must be limited to the essentials. Do not use mocking frameworks or patched call sites in unit tests. Only create the bare minimum code. The ultimate goal is to keep things easy to change.
+Vanilla-Only Implementation, Single-Page Scope Lock, and Rapid Delivery Discipline govern single-page static web apps built with plain HTML/CSS/JS, zero frameworks, minimal dependencies, and manual verification for fast delivery.
 ```
 
 ### spec.md
