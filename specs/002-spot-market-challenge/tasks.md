@@ -247,3 +247,102 @@
 - [ ] Instructions are clear and helpful
 - [ ] Final payload size within 80KB limit
 - [ ] All browser checklist items pass
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: No dependencies - can start immediately
+- **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
+- **User Stories (Phase 3-6)**: All depend on Foundational phase completion
+  - User stories can proceed sequentially in priority order (P1 → P2 → P3 → P4)
+- **Polish (Phase 7)**: Depends on all desired user stories being complete
+
+### User Story Dependencies
+
+- **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
+- **User Story 2 (P2)**: Depends on US1 completion - Adds visualization to existing trading mechanics
+- **User Story 3 (P3)**: Depends on US1 completion - Adds statistics to existing trading
+- **User Story 4 (P4)**: Depends on US2 completion - Enhances market simulation for educational value
+
+### Within Each User Story
+
+- Manual verification checklist MUST be executed before closing the story
+- Core functionality before visual enhancements
+- Basic calculations before advanced statistics
+- Story complete before moving to next priority
+
+### Parallel Opportunities
+
+- All Setup tasks marked [P] can run in parallel (different HTML sections)
+- All Foundational tasks marked [P] can run in parallel (CSS and JS sections are independent)
+- Manual verification tasks can be executed in parallel once implementation is code-complete
+- Within chart visualization (US2), data structure and rendering can be parallel
+- Polish tasks are mostly independent and can run in parallel
+
+### Parallel Example: Foundational Phase
+
+**Can be implemented simultaneously**:
+- CSS reset and properties (T006) - Pure CSS, no JS dependencies
+- Layout implementation (T007) - Pure CSS, no JS dependencies
+- Market constants (T008) - Pure JS constants, no DOM dependencies
+- Game state initialization (T009) - Pure JS, no DOM dependencies
+- Canvas setup (T010) - Requires HTML canvas element from T002
+
+**Execution**: Start all 5 tasks simultaneously, complete in ~30 minutes total
+
+---
+
+## Task Completion Criteria
+
+### Setup Phase (T001-T005)
+- [ ] HTML file exists with proper DOCTYPE and structure
+- [ ] Canvas element present with proper ID
+- [ ] UI containers exist for all required displays
+- [ ] Basic semantic HTML structure complete
+- [ ] No JavaScript or CSS required yet
+
+### Foundational Phase (T006-T010)
+- [ ] CSS reset applied and custom properties defined
+- [ ] Layout renders properly on desktop and mobile
+- [ ] JavaScript constants defined and accessible
+- [ ] GameState object initializes without errors
+- [ ] Canvas context created and basic drawing works
+
+### User Story 1 (T011-T017)
+- [ ] Buy button executes trades with capital validation
+- [ ] Sell button executes trades with asset validation
+- [ ] Profit calculations are mathematically correct
+- [ ] Transaction fees applied consistently (0.1%)
+- [ ] Trade history records all transactions properly
+
+### User Story 2 (T018-T024)
+- [ ] Chart renders visible line with price data
+- [ ] Price updates occur exactly every 3 seconds
+- [ ] Chart scales properly with price range
+- [ ] Axis labels are readable and accurate
+- [ ] Historical data scrolls correctly
+
+### User Story 3 (T025-T031)
+- [ ] Capital display updates immediately after trades
+- [ ] P&L calculations match trade results
+- [ ] Trade statistics are accurate and complete
+- [ ] Best/worst trade tracking works
+- [ ] Results screen shows comprehensive summary
+
+### User Story 4 (T032-T037)
+- [ ] Price simulation generates realistic patterns
+- [ ] Mean reversion behavior is observable
+- [ ] Volatility creates trading opportunities
+- [ ] Market parameters are configurable
+- [ ] Educational patterns are demonstrable
+
+### Polish Phase (T038-T045)
+- [ ] Timer counts down accurately from 2 minutes
+- [ ] Game starts and restarts properly
+- [ ] Auto-pause works on window blur
+- [ ] Instructions are clear and helpful
+- [ ] Final payload size within 80KB limit
+- [ ] All browser checklist items pass
