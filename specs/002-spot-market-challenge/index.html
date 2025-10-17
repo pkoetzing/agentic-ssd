@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spot Market Challenge</title>
+    <style>
+        /* CSS reset and custom properties for trading colors */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Trading color scheme */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --accent-positive: #00ff00;
+            --accent-negative: #ff4444;
+            --accent-neutral: #0088ff;
+            --border-color: #333333;
+            --button-bg: #2a2a2a;
+            --button-hover: #3a3a3a;
+            --overlay-bg: rgba(0, 0, 0, 0.8);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        #game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-neutral);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        #game-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+
+        #price-chart {
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+            border-radius: 8px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #trading-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            background-color: var(--button-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+        }
+
+        #statistics {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        #statistics > div {
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        #timer-display {
+            font-weight: bold;
+            color: var(--accent-neutral);
+        }
+
+        #pnl-display.positive {
+            color: var(--accent-positive);
+        }
+
+        #pnl-display.negative {
+            color: var(--accent-negative);
+        }
+
+        #game-overlays {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--overlay-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            pointer-events: auto;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .overlay-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .overlay-content h2 {
+            color: var(--accent-neutral);
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .overlay-content p {
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        #final-stats {
+            margin: 20px 0;
+        }
+
+        #final-stats p {
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+
+        #final-capital.positive {
+            color: var(--accent-positive);
+        }
+
+        #final-capital.negative {
+            color: var(--accent-negative);
+        }
+
+        #final-pnl.positive {
+            color: var(--accent-positive);
+        }
+
+        #final-pnl.negative {
+            color: var(--accent-negative);
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>Spot Market Challenge</h1>
+        <div id="game-content">
+            <canvas id="price-chart" width="800" height="400"></canvas>
+            <div id="trading-controls">
+                <button id="buy-button">Buy</button>
+                <button id="sell-button">Sell</button>
+            </div>
+            <div id="statistics">
+                <div id="capital-display">Capital: $10,000.00</div>
+                <div id="pnl-display">P&L: $0.00</div>
+                <div id="trade-count-display">Trades: 0</div>
+                <div id="timer-display">Time: 2:00</div>
+            </div>
+            <div id="game-overlays">
+                <div id="start-overlay" class="overlay">
+                    <div class="overlay-content">
+                        <h2>Spot Market Challenge</h2>
+                        <p>Buy low, sell high! You have 2 minutes to maximize your profits.</p>
+                        <button id="start-button">Start Trading</button>
+                    </div>
+                </div>
+                <div id="game-over-overlay" class="overlay">
+                    <div class="overlay-content">
+                        <h2>Time's Up!</h2>
+                        <div id="final-stats">
+                            <p>Final Capital: <span id="final-capital">$10,000.00</span></p>
+                            <p>Total P&L: <span id="final-pnl">$0.00</span></p>
+                            <p>Total Trades: <span id="final-trades">0</span></p>
+                        </div>
+                        <button id="restart-button">Trade Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript constants for market simulation parameters
+        const GAME_CONFIG = {
+            STARTING_CAPITAL: 10000.00,
+            GAME_DURATION_SECONDS: 120,
+            PRICE_UPDATE_INTERVAL_MS: 3000,
+            TRANSACTION_FEE_PERCENT: 0.001
+        };
+
+        const MARKET_PARAMS = {
+            basePrice: 100.00,
+            meanReversionSpeed: 0.01,
+            baseVolatility: 0.02,
+            volatilityClustering: 0.8,
+            updateInterval: GAME_CONFIG.PRICE_UPDATE_INTERVAL_MS,
+            maxHistoryPoints: 100
+        };
+
+        // Data structures
+        function PricePoint(price, timestamp, isNew = true) {
+            this.price = Math.max(0.01, price);
+            this.timestamp = timestamp || Date.now();
+            this.isNew = isNew;
+        }
+
+        // GameState initialization function
+        function initializeGameState() {
+            return {
+                capital: GAME_CONFIG.STARTING_CAPITAL,
+                ownedAssets: 0,
+                averageBuyPrice: null,
+                priceHistory: [new PricePoint(MARKET_PARAMS.basePrice, Date.now())],
+                trades: [],
+                currentPrice: MARKET_PARAMS.basePrice,
+                timeRemaining: GAME_CONFIG.GAME_DURATION_SECONDS,
+                isActive: true,  // Game starts active
+                isGameOver: false,
+                startTime: Date.now(),
+                lastPriceUpdate: Date.now()
+            };
+        }
+
+        // Canvas setup and basic chart rendering context
+        let canvas, ctx;
+
+        function setupCanvas() {
+            canvas = document.getElementById('price-chart');
+            if (!canvas) {
+                console.error('Canvas element not found');
+                return false;
+            }
+
+            ctx = canvas.getContext('2d');
+            if (!ctx) {
+                console.error('Could not get 2D context from canvas');
+                return false;
+            }
+
+            // Set up high DPI display scaling
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            // Set canvas CSS size to match container
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+
+            return true;
+        }
+
+        function drawChart(priceHistory) {
+            if (!ctx || !priceHistory || priceHistory.length < 2) return;
+
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Find price range
+            const prices = priceHistory.map(p => p.price);
+            const minPrice = Math.min(...prices);
+            const maxPrice = Math.max(...prices);
+            const priceRange = maxPrice - minPrice || 1;
+
+            // Draw price line
+            ctx.strokeStyle = 'var(--accent-positive)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            priceHistory.forEach((point, index) => {
+                const x = (index / (priceHistory.length - 1)) * width;
+                const y = height - ((point.price - minPrice) / priceRange) * height;
+
+                if (index === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.stroke();
+        }
+
+        // Trading functions
+        function executeBuy(state, quantity) {
+            if (!state.isActive || quantity <= 0) return state;
+
+            const price = state.currentPrice;
+            const totalCost = price * quantity;
+            const fee = totalCost * GAME_CONFIG.TRANSACTION_FEE_PERCENT;
+            const totalAmount = totalCost + fee;
+
+            // Check if player has enough capital
+            if (totalAmount > state.capital) return state;
+
+            // Create trade record
+            const trade = {
+                type: 'BUY',
+                price: price,
+                quantity: quantity,
+                totalAmount: totalAmount,
+                fee: fee,
+                netAmount: totalAmount,
+                timestamp: Date.now(),
+                profit: null
+            };
+
+            // Update state
+            const newState = { ...state };
+            newState.capital -= totalAmount;
+            newState.ownedAssets += quantity;
+            newState.trades = [...state.trades, trade];
+
+            // Update average buy price
+            if (newState.averageBuyPrice === null) {
+                newState.averageBuyPrice = price;
+            } else {
+                const totalCostBasis = (newState.averageBuyPrice * (newState.ownedAssets - quantity)) + totalCost;
+                newState.averageBuyPrice = totalCostBasis / newState.ownedAssets;
+            }
+
+            return newState;
+        }
+
+        function executeSell(state, quantity) {
+            if (!state.isActive || quantity <= 0 || quantity > state.ownedAssets) return state;
+
+            const price = state.currentPrice;
+            const totalRevenue = price * quantity;
+            const fee = totalRevenue * GAME_CONFIG.TRANSACTION_FEE_PERCENT;
+            const netRevenue = totalRevenue - fee;
+
+            // Calculate profit for this trade
+            const costBasis = quantity * state.averageBuyPrice;
+            const grossProfit = totalRevenue - costBasis;
+            const netProfit = grossProfit - fee;
+
+            // Create trade record
+            const trade = {
+                type: 'SELL',
+                price: price,
+                quantity: quantity,
+                totalAmount: netRevenue,
+                fee: fee,
+                netAmount: netRevenue,
+                timestamp: Date.now(),
+                profit: netProfit
+            };
+
+            // Update state
+            const newState = { ...state };
+            newState.capital += netRevenue;
+            newState.ownedAssets -= quantity;
+            newState.trades = [...state.trades, trade];
+
+            // Reset average buy price if no assets remain
+            if (newState.ownedAssets === 0) {
+                newState.averageBuyPrice = null;
+            }
+
+            return newState;
+        }
+
+        function calculateMaxBuyQuantity(state) {
+            if (!state.isActive) return 0;
+
+            const price = state.currentPrice;
+            const feeMultiplier = 1 + GAME_CONFIG.TRANSACTION_FEE_PERCENT;
+            const maxAffordable = Math.floor(state.capital / (price * feeMultiplier));
+
+            return Math.max(0, maxAffordable);
+        }
+
+        function handleBuyClick() {
+            const maxQuantity = calculateMaxBuyQuantity(gameState);
+            if (maxQuantity > 0) {
+                gameState = executeBuy(gameState, maxQuantity);
+                updateUI();
+                showMessage(`Bought ${maxQuantity} assets at $${gameState.currentPrice.toFixed(2)} each`);
+            } else {
+                showMessage('Insufficient capital to buy assets');
+            }
+        }
+
+        function handleSellClick() {
+            if (gameState.ownedAssets > 0) {
+                const quantity = gameState.ownedAssets;
+                gameState = executeSell(gameState, quantity);
+                updateUI();
+                showMessage(`Sold ${quantity} assets at $${gameState.currentPrice.toFixed(2)} each`);
+            } else {
+                showMessage('No assets to sell');
+            }
+        }
+
+        function handleStartClick() {
+            document.getElementById('start-overlay').classList.remove('active');
+            // Game already started in initializeGame
+        }
+
+        function handleRestartClick() {
+            // Clear intervals
+            if (priceUpdateInterval) clearInterval(priceUpdateInterval);
+            if (timerInterval) clearInterval(timerInterval);
+
+            // Hide overlays
+            document.getElementById('game-over-overlay').classList.remove('active');
+            document.getElementById('start-overlay').classList.remove('active');
+
+            // Reinitialize
+            initializeGame();
+        }
+
+        // UI update functions
+        function updateUI() {
+            // Update statistics
+            document.getElementById('capital-display').textContent = `Capital: $${gameState.capital.toFixed(2)}`;
+            document.getElementById('pnl-display').textContent = `P&L: $${calculatePnL().toFixed(2)}`;
+            document.getElementById('pnl-display').className = calculatePnL() >= 0 ? 'positive' : 'negative';
+            document.getElementById('trade-count-display').textContent = `Trades: ${gameState.trades.length}`;
+
+            // Update timer
+            updateTimerDisplay();
+
+            // Update chart
+            drawChart(gameState.priceHistory);
+        }
+
+        function calculatePnL() {
+            // Calculate total realized profit/loss from all sell trades
+            const realizedPnL = gameState.trades
+                .filter(trade => trade.type === 'SELL')
+                .reduce((total, trade) => total + trade.profit, 0);
+
+            // Add unrealized P&L on current holdings
+            const unrealizedPnL = gameState.ownedAssets > 0 ?
+                (gameState.ownedAssets * gameState.currentPrice) - (gameState.ownedAssets * gameState.averageBuyPrice) : 0;
+
+            return realizedPnL + unrealizedPnL;
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.timeRemaining / 60);
+            const seconds = gameState.timeRemaining % 60;
+            document.getElementById('timer-display').textContent = `Time: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function showMessage(message) {
+            // For now, just log to console. Can be enhanced with overlay later.
+            console.log('Game message:', message);
+        }
+
+        // Market simulation functions
+        function randomNormal() {
+            // Box-Muller transform for normal distribution
+            const u1 = Math.random();
+            const u2 = Math.random();
+            return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        }
+
+        function simulatePrice(currentPrice) {
+            const longTermMean = MARKET_PARAMS.basePrice;
+            const meanReversionSpeed = MARKET_PARAMS.meanReversionSpeed;
+            const volatility = MARKET_PARAMS.baseVolatility;
+
+            // Mean reversion component
+            const meanReversion = meanReversionSpeed * (longTermMean - currentPrice);
+
+            // Random shock
+            const randomShock = volatility * randomNormal();
+
+            // New price
+            const newPrice = currentPrice + meanReversion + randomShock;
+
+            return Math.max(0.01, newPrice); // Prevent negative prices
+        }
+
+        function updatePrice() {
+            if (!gameState.isActive) return;
+
+            const newPrice = simulatePrice(gameState.currentPrice);
+            gameState.currentPrice = newPrice;
+            gameState.priceHistory.push(new PricePoint(newPrice, Date.now()));
+
+            // Keep only the last maxHistoryPoints
+            if (gameState.priceHistory.length > MARKET_PARAMS.maxHistoryPoints) {
+                gameState.priceHistory = gameState.priceHistory.slice(-MARKET_PARAMS.maxHistoryPoints);
+            }
+
+            gameState.lastPriceUpdate = Date.now();
+            updateUI();
+        }
+
+        function updateTimer() {
+            if (!gameState.isActive) return;
+
+            gameState.timeRemaining = Math.max(0, gameState.timeRemaining - 1);
+            updateTimerDisplay();
+
+            if (gameState.timeRemaining === 0) {
+                gameState.isActive = false;
+                gameState.isGameOver = true;
+                showGameOver();
+            }
+        }
+
+        function showGameOver() {
+            // Update final stats
+            document.getElementById('final-capital').textContent = `$${gameState.capital.toFixed(2)}`;
+            document.getElementById('final-pnl').textContent = `$${calculatePnL().toFixed(2)}`;
+            document.getElementById('final-pnl').className = calculatePnL() >= 0 ? 'positive' : 'negative';
+            document.getElementById('final-trades').textContent = gameState.trades.length;
+
+            // Show game over overlay
+            document.getElementById('game-over-overlay').classList.add('active');
+        }
+
+        // Global game state and timers
+        let gameState;
+        let priceUpdateInterval;
+        let timerInterval;
+
+        // Initialize game
+        function initializeGame() {
+            gameState = initializeGameState();
+            if (setupCanvas()) {
+                updateUI();
+
+                // Start game loops
+                priceUpdateInterval = setInterval(updatePrice, GAME_CONFIG.PRICE_UPDATE_INTERVAL_MS);
+                timerInterval = setInterval(updateTimer, 1000); // Update timer every second
+
+                console.log('Game initialized and started successfully');
+            } else {
+                console.error('Failed to initialize canvas');
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('buy-button').addEventListener('click', handleBuyClick);
+            document.getElementById('sell-button').addEventListener('click', handleSellClick);
+            document.getElementById('start-button').addEventListener('click', handleStartClick);
+            document.getElementById('restart-button').addEventListener('click', handleRestartClick);
+            initializeGame();
+        });
+
+        // JavaScript will be added here
+    </script>
+</body>
+</html>
