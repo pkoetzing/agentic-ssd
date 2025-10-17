@@ -37,10 +37,10 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 # Acquire environment paths
 $envData = Get-FeaturePathsEnv
-$REPO_ROOT     = $envData.REPO_ROOT
-$CURRENT_BRANCH = $envData.CURRENT_BRANCH
-$HAS_GIT       = $envData.HAS_GIT
-$IMPL_PLAN     = $envData.IMPL_PLAN
+$REPO_ROOT     = $envData['REPO_ROOT']
+$CURRENT_BRANCH = $envData['CURRENT_BRANCH']
+$HAS_GIT       = $envData['HAS_GIT']
+$IMPL_PLAN     = $envData['IMPL_PLAN']
 $NEW_PLAN = $IMPL_PLAN
 
 # Agent file paths
@@ -288,46 +288,45 @@ function Update-ExistingAgentFile {
     elseif ($NEW_DB -and $NEW_DB -notin @('N/A','NEEDS CLARIFICATION')) { $newChangeEntry = "- ${CURRENT_BRANCH}: Added ${NEW_DB}" }
 
     $lines = Get-Content -LiteralPath $TargetFile -Encoding utf8
-    # Use a plain PowerShell array for CLM compatibility instead of creating CLR generic List
-    $output = @()
+    $output = New-Object System.Collections.Generic.List[string]
     $inTech = $false; $inChanges = $false; $techAdded = $false; $changeAdded = $false; $existingChanges = 0
 
     for ($i=0; $i -lt $lines.Count; $i++) {
         $line = $lines[$i]
         if ($line -eq '## Active Technologies') {
-            $output += $line
+            $output.Add($line)
             $inTech = $true
             continue
         }
         if ($inTech -and $line -match '^##\s') {
-            if (-not $techAdded -and $newTechEntries.Count -gt 0) { $newTechEntries | ForEach-Object { $output += $_ }; $techAdded = $true }
-            $output += $line; $inTech = $false; continue
+            if (-not $techAdded -and $newTechEntries.Count -gt 0) { $newTechEntries | ForEach-Object { $output.Add($_) }; $techAdded = $true }
+            $output.Add($line); $inTech = $false; continue
         }
         if ($inTech -and [string]::IsNullOrWhiteSpace($line)) {
-            if (-not $techAdded -and $newTechEntries.Count -gt 0) { $newTechEntries | ForEach-Object { $output += $_ }; $techAdded = $true }
-            $output += $line; continue
+            if (-not $techAdded -and $newTechEntries.Count -gt 0) { $newTechEntries | ForEach-Object { $output.Add($_) }; $techAdded = $true }
+            $output.Add($line); continue
         }
         if ($line -eq '## Recent Changes') {
-            $output += $line
-            if ($newChangeEntry) { $output += $newChangeEntry; $changeAdded = $true }
+            $output.Add($line)
+            if ($newChangeEntry) { $output.Add($newChangeEntry); $changeAdded = $true }
             $inChanges = $true
             continue
         }
-        if ($inChanges -and $line -match '^##\s') { $output += $line; $inChanges = $false; continue }
+        if ($inChanges -and $line -match '^##\s') { $output.Add($line); $inChanges = $false; continue }
         if ($inChanges -and $line -match '^- ') {
-            if ($existingChanges -lt 2) { $output += $line; $existingChanges++ }
+            if ($existingChanges -lt 2) { $output.Add($line); $existingChanges++ }
             continue
         }
         if ($line -match '\*\*Last updated\*\*: .*\d{4}-\d{2}-\d{2}') {
-            $output += ($line -replace '\d{4}-\d{2}-\d{2}',$Date.ToString('yyyy-MM-dd'))
+            $output.Add(($line -replace '\d{4}-\d{2}-\d{2}',$Date.ToString('yyyy-MM-dd')))
             continue
         }
-        $output += $line
+        $output.Add($line)
     }
 
     # Post-loop check: if we're still in the Active Technologies section and haven't added new entries
     if ($inTech -and -not $techAdded -and $newTechEntries.Count -gt 0) {
-        $newTechEntries | ForEach-Object { $output += $_ }
+        $newTechEntries | ForEach-Object { $output.Add($_) }
     }
 
     Set-Content -LiteralPath $TargetFile -Value ($output -join [Environment]::NewLine) -Encoding utf8

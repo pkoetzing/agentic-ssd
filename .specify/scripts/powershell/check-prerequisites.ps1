@@ -57,25 +57,24 @@ EXAMPLES:
 . "$PSScriptRoot/common.ps1"
 
 # Get feature paths and validate branch
-# Get feature paths as a hashtable (CLM-safe)
 $paths = Get-FeaturePathsEnv
 
-if (-not (Test-FeatureBranch -Branch $paths.CURRENT_BRANCH -HasGit:$paths.HAS_GIT)) {
+if (-not (Test-FeatureBranch -Branch $paths['CURRENT_BRANCH'] -HasGit:$paths['HAS_GIT'])) {
     exit 1
 }
 
 # If paths-only mode, output paths and exit (support combined -Json -PathsOnly)
 if ($PathsOnly) {
     if ($Json) {
-        # Use a PSCustomObject for JSON serialization but build it from primitive hashtable values
-        [PSCustomObject]@{
+        # Use hashtable instead of PSCustomObject for CLM compatibility
+        @{
             REPO_ROOT    = $paths['REPO_ROOT']
             BRANCH       = $paths['CURRENT_BRANCH']
             FEATURE_DIR  = $paths['FEATURE_DIR']
             FEATURE_SPEC = $paths['FEATURE_SPEC']
             IMPL_PLAN    = $paths['IMPL_PLAN']
             TASKS        = $paths['TASKS']
-        } | ConvertTo-Json -Compress -Depth 2
+        } | ConvertTo-Json -Compress
     } else {
         Write-Output "REPO_ROOT: $($paths['REPO_ROOT'])"
         Write-Output "BRANCH: $($paths['CURRENT_BRANCH'])"
@@ -128,12 +127,11 @@ if ($IncludeTasks -and (Test-Path $paths['TASKS'])) {
 
 # Output results
 if ($Json) {
-    # JSON output
-    # Serialize simple object; specify -Depth for PowerShell 5.1 compatibility
-    [PSCustomObject]@{
+    # JSON output - use hashtable instead of PSCustomObject for CLM compatibility
+    @{
         FEATURE_DIR = $paths['FEATURE_DIR']
         AVAILABLE_DOCS = $docs
-    } | ConvertTo-Json -Compress -Depth 2
+    } | ConvertTo-Json -Compress
 } else {
     # Text output
     Write-Output "FEATURE_DIR:$($paths['FEATURE_DIR'])"
