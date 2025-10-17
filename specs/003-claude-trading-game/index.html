@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spot Trading Simulation Game - Practice buy low, sell high trading with live price charts">
+    <title>Spot Trading Simulation Game</title>
+
+    <style>
+        /* CSS Custom Properties - Neon Theme */
+        :root {
+            --color-bg-primary: #0a0e27;
+            --color-bg-secondary: #151b3d;
+            --color-bg-tertiary: #1a2142;
+            --color-neon-cyan: #00ffff;
+            --color-neon-magenta: #ff00ff;
+            --color-neon-green: #00ff00;
+            --color-neon-red: #ff0055;
+            --color-neon-yellow: #ffff00;
+            --color-text-primary: #e0e0e0;
+            --color-text-secondary: #a0a0a0;
+            --glow-cyan: 0 0 10px var(--color-neon-cyan), 0 0 20px var(--color-neon-cyan);
+            --glow-green: 0 0 10px var(--color-neon-green), 0 0 20px var(--color-neon-green);
+            --glow-red: 0 0 10px var(--color-neon-red), 0 0 20px var(--color-neon-red);
+            --glow-magenta: 0 0 10px var(--color-neon-magenta), 0 0 20px var(--color-neon-magenta);
+            --font-mono: 'Courier New', monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Layout */
+        header {
+            background-color: var(--color-bg-secondary);
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid var(--color-neon-cyan);
+            box-shadow: 0 2px 10px rgba(0, 255, 255, 0.3);
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: var(--color-neon-cyan);
+            text-shadow: var(--glow-cyan);
+            text-align: center;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Chart Container */
+        .chart-section {
+            background-color: var(--color-bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .chart-header h2 {
+            font-size: 1.5rem;
+            color: var(--color-neon-cyan);
+        }
+
+        .current-price {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-neon-green);
+            text-shadow: var(--glow-green);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .price-indicator {
+            font-size: 1.5rem;
+        }
+
+        .price-indicator.up {
+            color: var(--color-neon-green);
+        }
+
+        .price-indicator.down {
+            color: var(--color-neon-red);
+        }
+
+        #priceChart {
+            width: 100%;
+            height: 400px;
+            background-color: var(--color-bg-tertiary);
+            border: 1px solid var(--color-neon-cyan);
+            border-radius: 4px;
+            display: block;
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background-color: var(--color-bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-neon-magenta);
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.2);
+        }
+
+        .controls-section h2 {
+            font-size: 1.25rem;
+            color: var(--color-neon-magenta);
+            margin-bottom: 1rem;
+        }
+
+        .timer-display {
+            font-family: var(--font-mono);
+            font-size: 3rem;
+            text-align: center;
+            color: var(--color-neon-yellow);
+            text-shadow: 0 0 10px var(--color-neon-yellow);
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background-color: var(--color-bg-tertiary);
+            border-radius: 4px;
+        }
+
+        .game-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            transition: all 0.2s ease;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-start {
+            background-color: var(--color-neon-cyan);
+            color: var(--color-bg-primary);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--color-neon-cyan), 0 0 40px var(--color-neon-cyan);
+        }
+
+        .btn-buy {
+            background-color: var(--color-neon-green);
+            color: var(--color-bg-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        .btn-buy:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--color-neon-green), 0 0 40px var(--color-neon-green);
+        }
+
+        .btn-sell {
+            background-color: var(--color-neon-red);
+            color: white;
+            box-shadow: var(--glow-red);
+        }
+
+        .btn-sell:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px var(--color-neon-red), 0 0 40px var(--color-neon-red);
+        }
+
+        .btn-reset {
+            background-color: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-text-secondary);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background-color: var(--color-bg-secondary);
+            border-color: var(--color-text-primary);
+        }
+
+        /* Stats Panel */
+        .stats-section {
+            background-color: var(--color-bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--color-neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .stats-section h2 {
+            font-size: 1.25rem;
+            color: var(--color-neon-green);
+            margin-bottom: 1rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--color-bg-tertiary);
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-weight: bold;
+        }
+
+        .stat-value.positive {
+            color: var(--color-neon-green);
+        }
+
+        .stat-value.negative {
+            color: var(--color-neon-red);
+        }
+
+        .stat-value.neutral {
+            color: var(--color-neon-cyan);
+        }
+
+        /* Keyboard shortcuts */
+        kbd {
+            display: inline-block;
+            padding: 0.125rem 0.375rem;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-left: 0.25rem;
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--color-bg-secondary);
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--color-neon-cyan);
+            color: var(--color-text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+
+            .controls-section {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .current-price {
+                font-size: 1.5rem;
+            }
+
+            .timer-display {
+                font-size: 2rem;
+            }
+
+            main {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚡ Spot Trading Simulation Game ⚡</h1>
+    </header>
+
+    <main>
+        <div class="game-container">
+            <!-- Chart Section -->
+            <div class="chart-section" role="region" aria-label="Price chart visualization">
+                <div class="chart-header">
+                    <h2>Price Chart</h2>
+                    <div class="current-price" id="currentPriceDisplay" aria-live="polite" aria-atomic="true">
+                        <span>$100.00</span>
+                        <span class="price-indicator" id="priceIndicator" aria-label="Price direction indicator"></span>
+                    </div>
+                </div>
+                <canvas id="priceChart" width="800" height="400" role="img" aria-label="Live price chart showing spot trading prices over 120 seconds"></canvas>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section" role="region" aria-label="Trading controls and game actions">
+                <h2>Game Controls</h2>
+                <div class="timer-display" id="timerDisplay" aria-live="polite" aria-label="Game timer">120s</div>
+
+                <div class="game-buttons">
+                    <button class="btn-start" id="startButton" aria-label="Start trading game session">Start Game <kbd>(Space)</kbd></button>
+                    <button class="btn-buy" id="buyButton" disabled aria-label="Buy position at current market price">Buy Position <kbd>(B)</kbd></button>
+                    <button class="btn-sell" id="sellButton" disabled aria-label="Sell position and realize profit or loss">Sell Position <kbd>(S)</kbd></button>
+                    <button class="btn-reset" id="resetButton" aria-label="Reset game and clear all progress">Reset Game <kbd>(R)</kbd></button>
+                </div>
+
+                <div class="position-info" id="positionInfo" style="display: none;">
+                    <div class="stat-row">
+                        <span class="stat-label">Position:</span>
+                        <span class="stat-value neutral" id="positionStatus">NONE</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Entry Price:</span>
+                        <span class="stat-value" id="entryPrice">—</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Unrealized P&L:</span>
+                        <span class="stat-value" id="unrealizedPnL">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section" role="region" aria-label="Trading statistics and performance metrics">
+            <h2>Performance Statistics</h2>
+            <div class="stat-row">
+                <span class="stat-label">Current Score:</span>
+                <span class="stat-value neutral" id="scoreDisplay" aria-live="polite">$0.00</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Total Trades:</span>
+                <span class="stat-value" id="totalTrades" aria-live="polite">0</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Win Rate:</span>
+                <span class="stat-value" id="winRate">0%</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Best Trade:</span>
+                <span class="stat-value positive" id="bestTrade">—</span>
+            </div>
+            <div class="stat-row">
+                <span class="stat-label">Worst Trade:</span>
+                <span class="stat-value negative" id="worstTrade">—</span>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Educational trading simulation • No real money involved • Practice buy low, sell high strategies</p>
+    </footer>
+
+    <script>
+        // Global Game State
+        let gameState = {
+            currentPrice: 100.00,
+            priceHistory: [100.00],
+            position: null,
+            score: 0.00,
+            transactions: [],
+            timeRemaining: 120,
+            isRunning: false,
+            sessionStartTime: null,
+            previousPrice: 100.00
+        };
+
+        // Timers and animation frame IDs
+        let priceUpdateTimer = null;
+        let gameTimer = null;
+        let animationFrameId = null;
+
+        // DOM Elements (will be initialized in initializeGame)
+        let elements = {};
+
+        // ===== INITIALIZATION =====
+
+        function initializeGame() {
+            // Cache DOM elements
+            elements = {
+                currentPriceDisplay: document.getElementById('currentPriceDisplay'),
+                priceIndicator: document.getElementById('priceIndicator'),
+                timerDisplay: document.getElementById('timerDisplay'),
+                startButton: document.getElementById('startButton'),
+                buyButton: document.getElementById('buyButton'),
+                sellButton: document.getElementById('sellButton'),
+                resetButton: document.getElementById('resetButton'),
+                positionInfo: document.getElementById('positionInfo'),
+                positionStatus: document.getElementById('positionStatus'),
+                entryPrice: document.getElementById('entryPrice'),
+                unrealizedPnL: document.getElementById('unrealizedPnL'),
+                scoreDisplay: document.getElementById('scoreDisplay'),
+                totalTrades: document.getElementById('totalTrades'),
+                winRate: document.getElementById('winRate'),
+                bestTrade: document.getElementById('bestTrade'),
+                worstTrade: document.getElementById('worstTrade'),
+                canvas: document.getElementById('priceChart')
+            };
+
+            // Load saved state from sessionStorage
+            loadState();
+
+            // Check Canvas support
+            if (!elements.canvas.getContext) {
+                alert('Your browser does not support Canvas. Please upgrade to a modern browser (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+).');
+                return;
+            }
+
+            // Set up canvas
+            setupCanvas();
+
+            // Attach event listeners
+            elements.startButton.addEventListener('click', startGame);
+            elements.buyButton.addEventListener('click', executeBuy);
+            elements.sellButton.addEventListener('click', executeSell);
+            elements.resetButton.addEventListener('click', resetGame);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboardShortcuts);
+
+            // Initial UI update
+            updateUI();
+            renderChart();
+        }
+
+        function handleKeyboardShortcuts(event) {
+            // Ignore if user is typing in an input field
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') {
+                return;
+            }
+
+            switch (event.key.toLowerCase()) {
+                case ' ': // Space - Start Game
+                    event.preventDefault();
+                    if (!elements.startButton.disabled) {
+                        startGame();
+                    }
+                    break;
+                case 'b': // B - Buy
+                    event.preventDefault();
+                    if (!elements.buyButton.disabled) {
+                        executeBuy();
+                    }
+                    break;
+                case 's': // S - Sell
+                    event.preventDefault();
+                    if (!elements.sellButton.disabled) {
+                        executeSell();
+                    }
+                    break;
+                case 'r': // R - Reset
+                    event.preventDefault();
+                    if (!elements.resetButton.disabled) {
+                        resetGame();
+                    }
+                    break;
+            }
+        }
+
+        function setupCanvas() {
+            const canvas = elements.canvas;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+
+            // Scale canvas for high DPI displays
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+        }
+
+        // ===== STATE PERSISTENCE =====
+
+        function persistState() {
+            try {
+                sessionStorage.setItem('spotTradingGame', JSON.stringify(gameState));
+            } catch (error) {
+                if (error.name === 'QuotaExceededError') {
+                    console.error('SessionStorage quota exceeded. Unable to save game state.');
+                } else {
+                    console.error('Failed to persist state:', error);
+                }
+            }
+        }
+
+        function loadState() {
+            try {
+                const saved = sessionStorage.getItem('spotTradingGame');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Restore state but don't resume timers
+                    gameState = { ...parsed, isRunning: false };
+                }
+            } catch (error) {
+                console.error('Failed to load state:', error);
+            }
+        }
+
+        // ===== PRICE SIMULATION =====
+
+        function generateNextPrice(currentPrice) {
+            const dt = 1.0; // 1 second time step
+            const volatility = 0.02; // 2% volatility
+            const drift = 0.0; // No trend bias
+
+            // Geometric Brownian Motion
+            const randomShock = (Math.random() - 0.5) * 2; // -1 to +1
+            const change = drift * dt + volatility * Math.sqrt(dt) * randomShock;
+            let newPrice = currentPrice * (1 + change);
+
+            // Circuit breaker enforcement
+            if (newPrice > 150 || newPrice < 50) {
+                console.warn(`Circuit breaker triggered! Price ${newPrice.toFixed(2)} outside bounds [$50-$150]. Resetting to $100.`);
+                return 100; // Reset to starting price
+            }
+
+            return newPrice;
+        }
+
+        function updatePrice() {
+            gameState.previousPrice = gameState.currentPrice;
+            const newPrice = generateNextPrice(gameState.currentPrice);
+            gameState.currentPrice = newPrice;
+            gameState.priceHistory.push(newPrice);
+
+            // Keep only last 120 data points
+            if (gameState.priceHistory.length > 120) {
+                gameState.priceHistory.shift();
+            }
+
+            // Update unrealized P&L if position exists
+            if (gameState.position) {
+                updateUnrealizedPnL();
+            }
+
+            persistState();
+            updateUI();
+        }
+
+        // ===== CHART RENDERING =====
+
+        function renderChart() {
+            const canvas = elements.canvas;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+
+            // Horizontal grid lines (price)
+            for (let i = 0; i <= 5; i++) {
+                const y = (i / 5) * height;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Vertical grid lines (time)
+            for (let i = 0; i <= 10; i++) {
+                const x = (i / 10) * width;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+
+            // Draw price line
+            if (gameState.priceHistory.length > 1) {
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 2;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#00ff00';
+
+                ctx.beginPath();
+
+                gameState.priceHistory.forEach((price, index) => {
+                    const x = (index / 120) * width;
+                    const y = height - ((price - 50) / 100) * height;
+
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Draw axis labels
+            ctx.fillStyle = '#a0a0a0';
+            ctx.font = '12px monospace';
+
+            // Price labels (right side)
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const price = 150 - (i * 20);
+                const y = (i / 5) * height;
+                ctx.fillText(`$${price}`, width - 5, y + 4);
+            }
+
+            // Time labels (bottom)
+            ctx.textAlign = 'center';
+            for (let i = 0; i <= 10; i++) {
+                const seconds = i * 12; // 0, 12, 24, ..., 120
+                const x = (i / 10) * width;
+                ctx.fillText(`${seconds}s`, x, height - 5);
+            }
+
+            // Continue animation loop
+            if (gameState.isRunning) {
+                animationFrameId = requestAnimationFrame(renderChart);
+            }
+        }
+
+        // ===== GAME LIFECYCLE =====
+
+        function startGame() {
+            if (gameState.isRunning) return;
+
+            gameState.isRunning = true;
+            gameState.sessionStartTime = Date.now();
+            gameState.timeRemaining = 120;
+
+            // Disable start button
+            elements.startButton.disabled = true;
+
+            // Enable buy button
+            elements.buyButton.disabled = false;
+
+            // Start price update timer (1 second intervals)
+            priceUpdateTimer = setInterval(() => {
+                updatePrice();
+            }, 1000);
+
+            // Start game timer (1 second intervals)
+            gameTimer = setInterval(() => {
+                gameState.timeRemaining--;
+                updateUI();
+
+                if (gameState.timeRemaining <= 0) {
+                    endGame();
+                }
+
+                persistState();
+            }, 1000);
+
+            // Start animation loop (60fps)
+            animationFrameId = requestAnimationFrame(renderChart);
+
+            updateUI();
+            persistState();
+        }
+
+        function endGame() {
+            gameState.isRunning = false;
+
+            // Clear timers
+            if (priceUpdateTimer) clearInterval(priceUpdateTimer);
+            if (gameTimer) clearInterval(gameTimer);
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            // Force sell if position is open
+            if (gameState.position) {
+                executeSellForce();
+            }
+
+            // Disable trading buttons
+            elements.buyButton.disabled = true;
+            elements.sellButton.disabled = true;
+
+            // Re-enable start button
+            elements.startButton.disabled = false;
+
+            updateUI();
+            persistState();
+
+            // Show final stats
+            alert(`Game Over!\n\nFinal Score: $${gameState.score.toFixed(2)}\nTotal Trades: ${gameState.transactions.length}\nWin Rate: ${calculateWinRate()}%`);
+        }
+
+        function resetGame() {
+            if (!confirm('Are you sure? All progress will be lost.')) {
+                return;
+            }
+
+            // Stop game if running
+            if (gameState.isRunning) {
+                if (priceUpdateTimer) clearInterval(priceUpdateTimer);
+                if (gameTimer) clearInterval(gameTimer);
+                if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            }
+
+            // Reset state
+            gameState = {
+                currentPrice: 100.00,
+                priceHistory: [100.00],
+                position: null,
+                score: 0.00,
+                transactions: [],
+                timeRemaining: 120,
+                isRunning: false,
+                sessionStartTime: null,
+                previousPrice: 100.00
+            };
+
+            // Clear sessionStorage
+            try {
+                sessionStorage.removeItem('spotTradingGame');
+            } catch (error) {
+                console.error('Failed to clear storage:', error);
+            }
+
+            // Reset UI
+            elements.startButton.disabled = false;
+            elements.buyButton.disabled = true;
+            elements.sellButton.disabled = true;
+            elements.positionInfo.style.display = 'none';
+
+            updateUI();
+            renderChart();
+        }
+
+        // ===== TRADING ACTIONS =====
+
+        function executeBuy() {
+            if (!gameState.isRunning || gameState.position !== null) {
+                console.warn('Buy action rejected: game not running or position already held');
+                return;
+            }
+
+            // Lock price at exact click moment
+            const lockedPrice = gameState.currentPrice;
+
+            // Disable buy button during processing
+            elements.buyButton.disabled = true;
+
+            // Create position
+            gameState.position = {
+                entryPrice: lockedPrice,
+                entryTime: Date.now()
+            };
+
+            // Enable sell button
+            elements.sellButton.disabled = false;
+
+            // Show position info
+            elements.positionInfo.style.display = 'block';
+
+            updateUI();
+            persistState();
+
+            // Re-enable button after short delay (simulated processing)
+            setTimeout(() => {
+                if (gameState.position !== null) {
+                    // Keep buy disabled while position is held
+                    elements.buyButton.disabled = true;
+                }
+            }, 100);
+        }
+
+        function executeSell() {
+            if (!gameState.isRunning || gameState.position === null) {
+                console.warn('Sell action rejected: game not running or no position held');
+                return;
+            }
+
+            // Lock price at exact click moment
+            const lockedPrice = gameState.currentPrice;
+
+            // Disable sell button during processing
+            elements.sellButton.disabled = true;
+
+            // Calculate profit
+            const profit = lockedPrice - gameState.position.entryPrice;
+
+            // Create transaction
+            const transaction = {
+                id: `tx_${String(gameState.transactions.length + 1).padStart(3, '0')}`,
+                buyPrice: gameState.position.entryPrice,
+                sellPrice: lockedPrice,
+                profit: profit,
+                timestamp: Date.now()
+            };
+
+            gameState.transactions.push(transaction);
+            gameState.score += profit;
+
+            // Clear position
+            gameState.position = null;
+
+            // Hide position info
+            elements.positionInfo.style.display = 'none';
+
+            // Enable buy button
+            elements.buyButton.disabled = false;
+
+            updateUI();
+            persistState();
+
+            // Show transaction feedback
+            const profitText = profit >= 0 ? `+$${profit.toFixed(2)}` : `-$${Math.abs(profit).toFixed(2)}`;
+            console.log(`Trade completed: ${profitText}`);
+        }
+
+        function executeSellForce() {
+            // Force sell at current price when game ends
+            if (gameState.position === null) return;
+
+            const profit = gameState.currentPrice - gameState.position.entryPrice;
+
+            const transaction = {
+                id: `tx_${String(gameState.transactions.length + 1).padStart(3, '0')}`,
+                buyPrice: gameState.position.entryPrice,
+                sellPrice: gameState.currentPrice,
+                profit: profit,
+                timestamp: Date.now()
+            };
+
+            gameState.transactions.push(transaction);
+            gameState.score += profit;
+            gameState.position = null;
+        }
+
+        // ===== UI UPDATES =====
+
+        function updateUI() {
+            // Update current price
+            const priceSpan = elements.currentPriceDisplay.querySelector('span');
+            priceSpan.textContent = `$${gameState.currentPrice.toFixed(2)}`;
+
+            // Update price direction indicator
+            if (gameState.currentPrice > gameState.previousPrice) {
+                elements.priceIndicator.textContent = '▲';
+                elements.priceIndicator.className = 'price-indicator up';
+            } else if (gameState.currentPrice < gameState.previousPrice) {
+                elements.priceIndicator.textContent = '▼';
+                elements.priceIndicator.className = 'price-indicator down';
+            } else {
+                elements.priceIndicator.textContent = '●';
+                elements.priceIndicator.className = 'price-indicator';
+            }
+
+            // Update timer
+            elements.timerDisplay.textContent = `${gameState.timeRemaining}s`;
+
+            // Update score
+            const scoreValue = gameState.score;
+            elements.scoreDisplay.textContent = `$${scoreValue.toFixed(2)}`;
+            elements.scoreDisplay.className = scoreValue >= 0 ? 'stat-value positive' : 'stat-value negative';
+
+            // Update position info
+            if (gameState.position) {
+                elements.positionStatus.textContent = 'HOLDING';
+                elements.positionStatus.className = 'stat-value neutral';
+                elements.entryPrice.textContent = `$${gameState.position.entryPrice.toFixed(2)}`;
+                updateUnrealizedPnL();
+            } else {
+                elements.positionStatus.textContent = 'NONE';
+                elements.positionStatus.className = 'stat-value neutral';
+                elements.entryPrice.textContent = '—';
+                elements.unrealizedPnL.textContent = '$0.00';
+                elements.unrealizedPnL.className = 'stat-value';
+            }
+
+            // Update statistics
+            updateStatistics();
+        }
+
+        function updateUnrealizedPnL() {
+            if (!gameState.position) return;
+
+            const unrealizedPnL = gameState.currentPrice - gameState.position.entryPrice;
+            elements.unrealizedPnL.textContent = `$${unrealizedPnL.toFixed(2)}`;
+            elements.unrealizedPnL.className = unrealizedPnL >= 0 ? 'stat-value positive' : 'stat-value negative';
+        }
+
+        function updateStatistics() {
+            const totalTrades = gameState.transactions.length;
+            elements.totalTrades.textContent = totalTrades;
+
+            if (totalTrades === 0) {
+                elements.winRate.textContent = '0%';
+                elements.bestTrade.textContent = '—';
+                elements.worstTrade.textContent = '—';
+                return;
+            }
+
+            // Calculate win rate
+            const winRate = calculateWinRate();
+            elements.winRate.textContent = `${winRate}%`;
+
+            // Find best and worst trades
+            const profits = gameState.transactions.map(t => t.profit);
+            const bestTrade = Math.max(...profits);
+            const worstTrade = Math.min(...profits);
+
+            elements.bestTrade.textContent = `$${bestTrade.toFixed(2)}`;
+            elements.worstTrade.textContent = `$${worstTrade.toFixed(2)}`;
+        }
+
+        function calculateWinRate() {
+            if (gameState.transactions.length === 0) return 0;
+
+            const wins = gameState.transactions.filter(t => t.profit > 0).length;
+            return Math.round((wins / gameState.transactions.length) * 100);
+        }
+
+        // Initialize game on page load
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+</body>
+</html>

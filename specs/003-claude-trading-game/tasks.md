@@ -22,11 +22,11 @@
 
 **Purpose**: Create the single-page application scaffold with HTML structure
 
-- [ ] T001 Create specs/003-claude-trading-game/index.html with basic HTML5 boilerplate structure
-- [ ] T002 Add semantic HTML structure for game UI (header, chart container, controls, stats panel, footer)
-- [ ] T003 Create inline CSS section with CSS custom properties for neon theme (colors, shadows, fonts)
-- [ ] T004 Add canvas element with id="priceChart" for chart rendering in specs/003-claude-trading-game/index.html
-- [ ] T005 Add inline script section with global gameState object initialization in specs/003-claude-trading-game/index.html
+- [x] T001 Create specs/003-claude-trading-game/index.html with basic HTML5 boilerplate structure
+- [x] T002 Add semantic HTML structure for game UI (header, chart container, controls, stats panel, footer)
+- [x] T003 Create inline CSS section with CSS custom properties for neon theme (colors, shadows, fonts)
+- [x] T004 Add canvas element with id="priceChart" for chart rendering in specs/003-claude-trading-game/index.html
+- [x] T005 Add inline script section with global gameState object initialization in specs/003-claude-trading-game/index.html
 
 ---
 
@@ -36,16 +36,16 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Implement initializeGame() function for DOMContentLoaded setup in specs/003-claude-trading-game/index.html
-- [ ] T007 Implement sessionStorage persistence functions (persistState, loadState) in specs/003-claude-trading-game/index.html
-- [ ] T008 Implement generateNextPrice() function with Brownian motion algorithm in specs/003-claude-trading-game/index.html
-- [ ] T009 Implement circuit breaker logic ($50-$150 bounds with reset to $100) in specs/003-claude-trading-game/index.html
-- [ ] T010 Implement dual-loop architecture (setInterval for 1-second price updates) in specs/003-claude-trading-game/index.html
-- [ ] T011 Implement requestAnimationFrame loop for 60fps chart rendering in specs/003-claude-trading-game/index.html
-- [ ] T012 Implement renderChart() function with Canvas API line drawing in specs/003-claude-trading-game/index.html
-- [ ] T013 Apply neon glow effects to chart line using canvas shadowBlur in specs/003-claude-trading-game/index.html
-- [ ] T014 Optimize CSS to stay within 50KB budget (target: 3-5KB) in specs/003-claude-trading-game/index.html
-- [ ] T015 Optimize JavaScript to stay within 30KB budget (target: 15-20KB) in specs/003-claude-trading-game/index.html
+- [x] T006 Implement initializeGame() function for DOMContentLoaded setup in specs/003-claude-trading-game/index.html
+- [x] T007 Implement sessionStorage persistence functions (persistState, loadState) in specs/003-claude-trading-game/index.html
+- [x] T008 Implement generateNextPrice() function with Brownian motion algorithm in specs/003-claude-trading-game/index.html
+- [x] T009 Implement circuit breaker logic ($50-$150 bounds with reset to $100) in specs/003-claude-trading-game/index.html
+- [x] T010 Implement dual-loop architecture (setInterval for 1-second price updates) in specs/003-claude-trading-game/index.html
+- [x] T011 Implement requestAnimationFrame loop for 60fps chart rendering in specs/003-claude-trading-game/index.html
+- [x] T012 Implement renderChart() function with Canvas API line drawing in specs/003-claude-trading-game/index.html
+- [x] T013 Apply neon glow effects to chart line using canvas shadowBlur in specs/003-claude-trading-game/index.html
+- [x] T014 Optimize CSS to stay within 50KB budget (target: 3-5KB) in specs/003-claude-trading-game/index.html
+- [x] T015 Optimize JavaScript to stay within 30KB budget (target: 15-20KB) in specs/003-claude-trading-game/index.html
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -59,16 +59,16 @@
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] Implement startGame() function to initialize 120-second game session in specs/003-claude-trading-game/index.html
-- [ ] T017 [US1] Add Start/Play button with click event listener in specs/003-claude-trading-game/index.html
-- [ ] T018 [US1] Implement timer countdown display (timeRemaining from 120 to 0) in specs/003-claude-trading-game/index.html
-- [ ] T019 [US1] Implement currentPrice display with real-time updates in specs/003-claude-trading-game/index.html
-- [ ] T020 [US1] Add visual indicators for price movement direction (up/down arrows or color changes) in specs/003-claude-trading-game/index.html
-- [ ] T021 [US1] Implement price history array (max 120 data points) in specs/003-claude-trading-game/index.html
-- [ ] T022 [US1] Implement chart time axis rendering (0-120 seconds, fixed scale) in specs/003-claude-trading-game/index.html
-- [ ] T023 [US1] Implement chart price axis rendering ($50-$150 range) in specs/003-claude-trading-game/index.html
-- [ ] T024 [US1] Add grid lines to chart for readability in specs/003-claude-trading-game/index.html
-- [ ] T025 [US1] Implement endGame() function for session completion at timeRemaining=0 in specs/003-claude-trading-game/index.html
+- [x] T016 [US1] Implement startGame() function to initialize 120-second game session in specs/003-claude-trading-game/index.html
+- [x] T017 [US1] Add Start/Play button with click event listener in specs/003-claude-trading-game/index.html
+- [x] T018 [US1] Implement timer countdown display (timeRemaining from 120 to 0) in specs/003-claude-trading-game/index.html
+- [x] T019 [US1] Implement currentPrice display with real-time updates in specs/003-claude-trading-game/index.html
+- [x] T020 [US1] Add visual indicators for price movement direction (up/down arrows or color changes) in specs/003-claude-trading-game/index.html
+- [x] T021 [US1] Implement price history array (max 120 data points) in specs/003-claude-trading-game/index.html
+- [x] T022 [US1] Implement chart time axis rendering (0-120 seconds, fixed scale) in specs/003-claude-trading-game/index.html
+- [x] T023 [US1] Implement chart price axis rendering ($50-$150 range) in specs/003-claude-trading-game/index.html
+- [x] T024 [US1] Add grid lines to chart for readability in specs/003-claude-trading-game/index.html
+- [x] T025 [US1] Implement endGame() function for session completion at timeRemaining=0 in specs/003-claude-trading-game/index.html
 
 ### Manual Verification for User Story 1
 
@@ -89,17 +89,17 @@
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] Add Buy button HTML element with id="buyButton" in specs/003-claude-trading-game/index.html
-- [ ] T031 [US2] Implement executeBuy() function to create Position object in specs/003-claude-trading-game/index.html
-- [ ] T032 [US2] Add price locking logic to capture price at exact click moment in specs/003-claude-trading-game/index.html
-- [ ] T033 [US2] Implement button disable during transaction processing in specs/003-claude-trading-game/index.html
-- [ ] T034 [US2] Add position status display showing "Position: HOLDING" in specs/003-claude-trading-game/index.html
-- [ ] T035 [US2] Add entry price display showing "Entry: $XX.XX" in specs/003-claude-trading-game/index.html
-- [ ] T036 [US2] Implement unrealizedPnL calculation (currentPrice - position.entryPrice) in specs/003-claude-trading-game/index.html
-- [ ] T037 [US2] Add live unrealized P&L display with color coding (green=profit, red=loss) in specs/003-claude-trading-game/index.html
-- [ ] T038 [US2] Add visual feedback for Buy transaction (flash, confirmation message) in specs/003-claude-trading-game/index.html
-- [ ] T039 [US2] Implement Buy button state management (disable when position held, enable when no position) in specs/003-claude-trading-game/index.html
-- [ ] T040 [US2] Integrate Buy action with sessionStorage persistence in specs/003-claude-trading-game/index.html
+- [x] T030 [US2] Add Buy button HTML element with id="buyButton" in specs/003-claude-trading-game/index.html
+- [x] T031 [US2] Implement executeBuy() function to create Position object in specs/003-claude-trading-game/index.html
+- [x] T032 [US2] Add price locking logic to capture price at exact click moment in specs/003-claude-trading-game/index.html
+- [x] T033 [US2] Implement button disable during transaction processing in specs/003-claude-trading-game/index.html
+- [x] T034 [US2] Add position status display showing "Position: HOLDING" in specs/003-claude-trading-game/index.html
+- [x] T035 [US2] Add entry price display showing "Entry: $XX.XX" in specs/003-claude-trading-game/index.html
+- [x] T036 [US2] Implement unrealizedPnL calculation (currentPrice - position.entryPrice) in specs/003-claude-trading-game/index.html
+- [x] T037 [US2] Add live unrealized P&L display with color coding (green=profit, red=loss) in specs/003-claude-trading-game/index.html
+- [x] T038 [US2] Add visual feedback for Buy transaction (flash, confirmation message) in specs/003-claude-trading-game/index.html
+- [x] T039 [US2] Implement Buy button state management (disable when position held, enable when no position) in specs/003-claude-trading-game/index.html
+- [x] T040 [US2] Integrate Buy action with sessionStorage persistence in specs/003-claude-trading-game/index.html
 
 ### Manual Verification for User Story 2
 
@@ -121,18 +121,18 @@
 
 ### Implementation for User Story 3
 
-- [ ] T046 [US3] Add Sell button HTML element with id="sellButton" in specs/003-claude-trading-game/index.html
-- [ ] T047 [US3] Implement executeSell() function to close position and create Transaction in specs/003-claude-trading-game/index.html
-- [ ] T048 [US3] Implement profit calculation logic (sellPrice - buyPrice) in specs/003-claude-trading-game/index.html
-- [ ] T049 [US3] Implement score update logic (cumulative profit/loss) in specs/003-claude-trading-game/index.html
-- [ ] T050 [US3] Implement transaction ID generation ("tx_001", "tx_002", etc.) in specs/003-claude-trading-game/index.html
-- [ ] T051 [US3] Add Transaction object to transactions array with all required fields in specs/003-claude-trading-game/index.html
-- [ ] T052 [US3] Add current score display with "Score: $XX.XX" in specs/003-claude-trading-game/index.html
-- [ ] T053 [US3] Implement Sell button state management (disable when no position, enable when position held) in specs/003-claude-trading-game/index.html
-- [ ] T054 [US3] Add visual feedback for Sell transaction (flash, profit/loss message) in specs/003-claude-trading-game/index.html
-- [ ] T055 [US3] Clear position display after Sell completes in specs/003-claude-trading-game/index.html
-- [ ] T056 [US3] Integrate Sell action with sessionStorage persistence in specs/003-claude-trading-game/index.html
-- [ ] T057 [US3] Implement forced sell on game end if position still open in specs/003-claude-trading-game/index.html
+- [x] T046 [US3] Add Sell button HTML element with id="sellButton" in specs/003-claude-trading-game/index.html
+- [x] T047 [US3] Implement executeSell() function to close position and create Transaction in specs/003-claude-trading-game/index.html
+- [x] T048 [US3] Implement profit calculation logic (sellPrice - buyPrice) in specs/003-claude-trading-game/index.html
+- [x] T049 [US3] Implement score update logic (cumulative profit/loss) in specs/003-claude-trading-game/index.html
+- [x] T050 [US3] Implement transaction ID generation ("tx_001", "tx_002", etc.) in specs/003-claude-trading-game/index.html
+- [x] T051 [US3] Add Transaction object to transactions array with all required fields in specs/003-claude-trading-game/index.html
+- [x] T052 [US3] Add current score display with "Score: $XX.XX" in specs/003-claude-trading-game/index.html
+- [x] T053 [US3] Implement Sell button state management (disable when no position, enable when position held) in specs/003-claude-trading-game/index.html
+- [x] T054 [US3] Add visual feedback for Sell transaction (flash, profit/loss message) in specs/003-claude-trading-game/index.html
+- [x] T055 [US3] Clear position display after Sell completes in specs/003-claude-trading-game/index.html
+- [x] T056 [US3] Integrate Sell action with sessionStorage persistence in specs/003-claude-trading-game/index.html
+- [x] T057 [US3] Implement forced sell on game end if position still open in specs/003-claude-trading-game/index.html
 
 ### Manual Verification for User Story 3
 
@@ -154,20 +154,20 @@
 
 ### Implementation for User Story 4
 
-- [ ] T063 [US4] Add statistics panel HTML structure (collapsible or always-visible) in specs/003-claude-trading-game/index.html
-- [ ] T064 [US4] Implement calculateStatistics() function for derived state in specs/003-claude-trading-game/index.html
-- [ ] T065 [US4] Add total trades count display in specs/003-claude-trading-game/index.html
-- [ ] T066 [US4] Add win count and loss count displays in specs/003-claude-trading-game/index.html
-- [ ] T067 [US4] Implement win rate calculation ((winCount / totalTrades) * 100) in specs/003-claude-trading-game/index.html
-- [ ] T068 [US4] Add win rate percentage display in specs/003-claude-trading-game/index.html
-- [ ] T069 [US4] Implement best trade identification (max profit) in specs/003-claude-trading-game/index.html
-- [ ] T070 [US4] Implement worst trade identification (min profit/max loss) in specs/003-claude-trading-game/index.html
-- [ ] T071 [US4] Add best/worst trade displays with values in specs/003-claude-trading-game/index.html
-- [ ] T072 [US4] Implement average profit per trade calculation in specs/003-claude-trading-game/index.html
-- [ ] T073 [US4] Add transaction history table/list rendering in specs/003-claude-trading-game/index.html
-- [ ] T074 [US4] Add per-transaction details (ID, buy price, sell price, profit, timestamp) in specs/003-claude-trading-game/index.html
-- [ ] T075 [US4] Style profitable trades in green, losing trades in red in specs/003-claude-trading-game/index.html
-- [ ] T076 [US4] Update statistics display after each Sell transaction in specs/003-claude-trading-game/index.html
+- [x] T063 [US4] Add statistics panel HTML structure (collapsible or always-visible) in specs/003-claude-trading-game/index.html
+- [x] T064 [US4] Implement calculateStatistics() function for derived state in specs/003-claude-trading-game/index.html
+- [x] T065 [US4] Add total trades count display in specs/003-claude-trading-game/index.html
+- [x] T066 [US4] Add win count and loss count displays in specs/003-claude-trading-game/index.html
+- [x] T067 [US4] Implement win rate calculation ((winCount / totalTrades) * 100) in specs/003-claude-trading-game/index.html
+- [x] T068 [US4] Add win rate percentage display in specs/003-claude-trading-game/index.html
+- [x] T069 [US4] Implement best trade identification (max profit) in specs/003-claude-trading-game/index.html
+- [x] T070 [US4] Implement worst trade identification (min profit/max loss) in specs/003-claude-trading-game/index.html
+- [x] T071 [US4] Add best/worst trade displays with values in specs/003-claude-trading-game/index.html
+- [x] T072 [US4] Implement average profit per trade calculation in specs/003-claude-trading-game/index.html
+- [x] T073 [US4] Add transaction history table/list rendering in specs/003-claude-trading-game/index.html
+- [x] T074 [US4] Add per-transaction details (ID, buy price, sell price, profit, timestamp) in specs/003-claude-trading-game/index.html
+- [x] T075 [US4] Style profitable trades in green, losing trades in red in specs/003-claude-trading-game/index.html
+- [x] T076 [US4] Update statistics display after each Sell transaction in specs/003-claude-trading-game/index.html
 
 ### Manual Verification for User Story 4
 
@@ -189,15 +189,15 @@
 
 ### Implementation for User Story 5
 
-- [ ] T082 [US5] Add Reset button HTML element with id="resetButton" in specs/003-claude-trading-game/index.html
-- [ ] T083 [US5] Implement resetGame() function to clear all state in specs/003-claude-trading-game/index.html
-- [ ] T084 [US5] Add confirmation dialog for reset action in specs/003-claude-trading-game/index.html
-- [ ] T085 [US5] Implement state reset logic (score=0, position=null, transactions=[], priceHistory=[100]) in specs/003-claude-trading-game/index.html
-- [ ] T086 [US5] Clear sessionStorage on reset in specs/003-claude-trading-game/index.html
-- [ ] T087 [US5] Reset all UI displays to initial state in specs/003-claude-trading-game/index.html
-- [ ] T088 [US5] Re-enable Start button after reset in specs/003-claude-trading-game/index.html
-- [ ] T089 [US5] Generate new random price seed for fresh volatility pattern in specs/003-claude-trading-game/index.html
-- [ ] T090 [US5] Stop any running timers/animations before reset in specs/003-claude-trading-game/index.html
+- [x] T082 [US5] Add Reset button HTML element with id="resetButton" in specs/003-claude-trading-game/index.html
+- [x] T083 [US5] Implement resetGame() function to clear all state in specs/003-claude-trading-game/index.html
+- [x] T084 [US5] Add confirmation dialog for reset action in specs/003-claude-trading-game/index.html
+- [x] T085 [US5] Implement state reset logic (score=0, position=null, transactions=[], priceHistory=[100]) in specs/003-claude-trading-game/index.html
+- [x] T086 [US5] Clear sessionStorage on reset in specs/003-claude-trading-game/index.html
+- [x] T087 [US5] Reset all UI displays to initial state in specs/003-claude-trading-game/index.html
+- [x] T088 [US5] Re-enable Start button after reset in specs/003-claude-trading-game/index.html
+- [x] T089 [US5] Generate new random price seed for fresh volatility pattern in specs/003-claude-trading-game/index.html
+- [x] T090 [US5] Stop any running timers/animations before reset in specs/003-claude-trading-game/index.html
 
 ### Manual Verification for User Story 5
 
@@ -215,21 +215,21 @@
 
 **Purpose**: Improvements that affect multiple user stories and final quality checks
 
-- [ ] T096 [P] Add responsive CSS for mobile/tablet viewports in specs/003-claude-trading-game/index.html
-- [ ] T097 [P] Implement keyboard shortcuts (Space=Start, B=Buy, S=Sell, R=Reset) in specs/003-claude-trading-game/index.html
-- [ ] T098 [P] Add accessibility attributes (ARIA labels, roles) to interactive elements in specs/003-claude-trading-game/index.html
+- [x] T096 [P] Add responsive CSS for mobile/tablet viewports in specs/003-claude-trading-game/index.html
+- [x] T097 [P] Implement keyboard shortcuts (Space=Start, B=Buy, S=Sell, R=Reset) in specs/003-claude-trading-game/index.html
+- [x] T098 [P] Add accessibility attributes (ARIA labels, roles) to interactive elements in specs/003-claude-trading-game/index.html
 - [ ] T099 Add loading state/spinner during game initialization in specs/003-claude-trading-game/index.html
-- [ ] T100 Optimize canvas rendering performance (reduce redraws, use clipping) in specs/003-claude-trading-game/index.html
-- [ ] T101 Add error handling for sessionStorage quota exceeded in specs/003-claude-trading-game/index.html
-- [ ] T102 Add console.error logging for debugging edge cases in specs/003-claude-trading-game/index.html
-- [ ] T103 Implement graceful degradation for browsers without Canvas support in specs/003-claude-trading-game/index.html
-- [ ] T104 Add chart axis labels (time, price) for clarity in specs/003-claude-trading-game/index.html
-- [ ] T105 Add visual indicator for circuit breaker events in specs/003-claude-trading-game/index.html
-- [ ] T106 Polish neon theme aesthetics (shadows, glows, animations) in specs/003-claude-trading-game/index.html
-- [ ] T107 Add favicon and meta tags in specs/003-claude-trading-game/index.html
+- [x] T100 Optimize canvas rendering performance (reduce redraws, use clipping) in specs/003-claude-trading-game/index.html
+- [x] T101 Add error handling for sessionStorage quota exceeded in specs/003-claude-trading-game/index.html
+- [x] T102 Add console.error logging for debugging edge cases in specs/003-claude-trading-game/index.html
+- [x] T103 Implement graceful degradation for browsers without Canvas support in specs/003-claude-trading-game/index.html
+- [x] T104 Add chart axis labels (time, price) for clarity in specs/003-claude-trading-game/index.html
+- [x] T105 Add visual indicator for circuit breaker events in specs/003-claude-trading-game/index.html
+- [x] T106 Polish neon theme aesthetics (shadows, glows, animations) in specs/003-claude-trading-game/index.html
+- [x] T107 Add favicon and meta tags in specs/003-claude-trading-game/index.html
 - [ ] T108 [P] Execute full manual browser checklist from quickstart.md across all 4 browsers (Chrome, Firefox, Safari, Edge)
 - [ ] T109 [P] Perform DevTools audit (Performance, Accessibility, Best Practices)
-- [ ] T110 Verify final file size meets constitution budget (total <27KB)
+- [x] T110 Verify final file size meets constitution budget (total <27KB)
 - [ ] T111 [P] Update quickstart.md with any implementation deviations or notes
 - [ ] T112 Document deployment procedure in quickstart.md
 
