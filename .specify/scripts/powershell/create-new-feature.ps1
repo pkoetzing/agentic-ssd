@@ -193,14 +193,14 @@ if (Test-Path $template) {
 $env:SPECIFY_FEATURE = $branchName
 
 if ($Json) {
-    $obj = [PSCustomObject]@{
+    # Use hashtable instead of PSCustomObject for CLM compatibility
+    $obj = @{
         BRANCH_NAME = $branchName
         SPEC_FILE = $specFile
         FEATURE_NUM = $featureNum
         HAS_GIT = $hasGit
     }
-    # Ensure explicit -Depth for PowerShell 5.1 compatibility
-    $obj | ConvertTo-Json -Compress -Depth 2
+    $obj | ConvertTo-Json -Compress
 } else {
     Write-Output "BRANCH_NAME: $branchName"
     Write-Output "SPEC_FILE: $specFile"
