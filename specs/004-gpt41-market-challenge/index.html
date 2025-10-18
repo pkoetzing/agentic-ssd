@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GPT41 Market Challenge</title>
+  <style>
+    /* Base CSS styles (T003) */
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, sans-serif;
+      background: #181c20;
+      color: #f2f2f2;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+    }
+    .controls, .scoreboard, .trade-history {
+      margin-bottom: 1.5rem;
+    }
+    button, input[type=number] {
+      font-size: 1rem;
+      margin: 0.25rem;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      border: none;
+    }
+    button {
+      background: #2d8cff;
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:active {
+      background: #1a5fb4;
+    }
+    .chart {
+      background: #23272e;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 220px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #23272e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.5rem;
+      text-align: center;
+    }
+    th {
+      background: #1a1d22;
+    }
+    tr:nth-child(even) {
+      background: #20242a;
+    }
+    .message {
+      color: #ffb347;
+      margin-bottom: 1rem;
+      text-align: center;
+      min-height: 1.5em;
+    }
+    @media (max-width: 600px) {
+      .container {
+        padding: 1rem 0.25rem;
+      }
+      h1 {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>GPT41 Market Challenge</h1>
+    <div class="controls">
+      <!-- Placeholder for controls (T002) -->
+      <button id="startBtn">Start</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="resetBtn">Reset</button>
+      <input id="qtyInput" type="number" min="1" value="1" style="width:60px;">
+      <button id="buyBtn">Buy</button>
+      <button id="sellBtn">Sell</button>
+      <button id="closeBtn">Close</button>
+    </div>
+    <div class="scoreboard">
+      <!-- Placeholder for scoreboard (T002) -->
+      <span>Cash: $<span id="cash">1000</span></span> |
+      <span>Position: <span id="position">0</span> shares</span> |
+      <span>P&L: $<span id="pnl">0</span></span> |
+      <span>Best: $<span id="bestScore">0</span></span>
+    </div>
+    <div class="chart">
+      <!-- Placeholder for price chart (T002) -->
+      <canvas id="priceChart" width="640" height="200"></canvas>
+    </div>
+    <div class="trade-history">
+      <!-- Placeholder for trade history table (T002) -->
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Action</th><th>Price</th><th>Qty</th><th>P&L</th></tr>
+        </thead>
+        <tbody id="tradeTableBody">
+        </tbody>
+      </table>
+    </div>
+    <div class="message" id="message"></div>
+  </div>
+  <script>
+    // ===== Data Model (T005) =====
+    const DEFAULT_CASH = 1000;
+    const SYMBOL = 'GPT41';
+    const ROUND_LENGTH = 60; // seconds
+    const TICK_INTERVAL = 200; // ms (default, can be changed)
+    const DEFAULT_VOLATILITY = 2.5;
+    const MEAN_PRICE = 100;
+
+    function createPlayer() {
+      return {
+        cash: DEFAULT_CASH,
+        portfolio: { [SYMBOL]: 0 },
+        orders: [],
+        bestScore: loadBestScore()
+      };
+    }
+
+    function createMarket() {
+      return {
+        symbol: SYMBOL,
+        priceHistory: [],
+        currentPrice: MEAN_PRICE,
+        isOpen: false,
+        volatility: DEFAULT_VOLATILITY
+      };
+    }
+
+    function createGameState() {
+      return {
+        round: 1,
+        startTime: null,
+        endTime: null,
+        player: createPlayer(),
+        market: createMarket(),
+        messages: [],
+        timer: null,
+        tickTimer: null,
+        position: 0,
+        tradeHistory: [],
+        unrealizedPnL: 0,
+        realizedPnL: 0,
+        running: false,
+        paused: false,
+        tickInterval: TICK_INTERVAL,
+        roundLength: ROUND_LENGTH,
+        volatility: DEFAULT_VOLATILITY
+      };
+    }
+
+    let state = createGameState();
+
+    // ===== Persistence (T007) =====
+    function loadBestScore() {
+      return Number(localStorage.getItem('gpt41_best_score') || 0);
+    }
+    function saveBestScore(score) {
+      localStorage.setItem('gpt41_best_score', score);
+    }
+
+    // ===== Simulation Engine (T006) =====
+    function simulateMarketTick() {
+      if (!state.market.isOpen) return;
+      // Ornstein-Uhlenbeck process (mean-reverting)
+      const dt = state.tickInterval / 1000;
+      const theta = 0.15; // speed of reversion
+      const mu = MEAN_PRICE;
+      const sigma = state.volatility;
+      const prev = state.market.currentPrice;
+      const shock = sigma * Math.sqrt(dt) * boxMullerRandom();
+      const next = prev + theta * (mu - prev) * dt + shock;
+      state.market.currentPrice = Math.max(1, next);
+      state.market.priceHistory.push({ time: Date.now(), price: state.market.currentPrice });
+      if (state.market.priceHistory.length > 300) state.market.priceHistory.shift();
+      updateChart();
+      updateScoreboard();
+    }
+
+    function boxMullerRandom() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    // ===== UI Event Wiring (T008) =====
+    document.getElementById('startBtn').onclick = startRound;
+    document.getElementById('pauseBtn').onclick = pauseRound;
+    document.getElementById('resetBtn').onclick = resetRound;
+    document.getElementById('buyBtn').onclick = () => placeOrder('buy');
+    document.getElementById('sellBtn').onclick = () => placeOrder('sell');
+    document.getElementById('closeBtn').onclick = closePosition;
+
+    // ===== Game Logic =====
+    function startRound() {
+      if (state.running) return;
+      state = createGameState();
+      state.running = true;
+      state.market.isOpen = true;
+      state.startTime = Date.now();
+      state.endTime = state.startTime + state.roundLength * 1000;
+      state.market.currentPrice = MEAN_PRICE;
+      state.market.priceHistory = [{ time: Date.now(), price: MEAN_PRICE }];
+      updateScoreboard();
+      updateChart();
+      updateTradeHistory();
+      setMessage('Round started!');
+      tick();
+      state.timer = setInterval(timerTick, 1000);
+    }
+
+    function pauseRound() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      setMessage(state.paused ? 'Paused.' : 'Resumed.');
+    }
+
+    function resetRound() {
+      if (state.timer) clearInterval(state.timer);
+      if (state.tickTimer) clearTimeout(state.tickTimer);
+      state = createGameState();
+      updateScoreboard();
+      updateChart();
+      updateTradeHistory();
+      setMessage('Game reset.');
+    }
+
+    function timerTick() {
+      if (!state.running || state.paused) return;
+      const now = Date.now();
+      if (now >= state.endTime) {
+        endRound();
+      } else {
+        updateScoreboard();
+      }
+    }
+
+    function tick() {
+      if (!state.running || state.paused) {
+        state.tickTimer = setTimeout(tick, state.tickInterval);
+        return;
+      }
+      simulateMarketTick();
+      state.tickTimer = setTimeout(tick, state.tickInterval);
+    }
+
+    function endRound() {
+      state.running = false;
+      state.market.isOpen = false;
+      if (state.timer) clearInterval(state.timer);
+      if (state.tickTimer) clearTimeout(state.tickTimer);
+      // Calculate final score
+      const netWorth = state.player.cash + state.position * state.market.currentPrice;
+      if (netWorth > state.player.bestScore) {
+        state.player.bestScore = netWorth;
+        saveBestScore(netWorth);
+      }
+      updateScoreboard();
+      setMessage('Round ended! Final score: $' + netWorth.toFixed(2));
+    }
+
+    // ===== Order Management =====
+    function placeOrder(type) {
+      if (!state.running || state.paused || !state.market.isOpen) return;
+      const qty = Math.max(1, parseInt(document.getElementById('qtyInput').value, 10) || 1);
+      const price = state.market.currentPrice;
+      if (type === 'buy') {
+        const cost = qty * price;
+        if (state.player.cash >= cost) {
+          state.player.cash -= cost;
+          state.position += qty;
+          state.tradeHistory.push({
+            time: new Date().toLocaleTimeString(),
+            action: 'Buy',
+            price: price,
+            qty: qty,
+            pnl: 0
+          });
+          setMessage(`Bought ${qty} @ $${price.toFixed(2)}`);
+        } else {
+          setMessage('Insufficient cash.');
+        }
+      } else if (type === 'sell') {
+        if (state.position >= qty) {
+          state.position -= qty;
+          const proceeds = qty * price;
+          state.player.cash += proceeds;
+          const entry = state.tradeHistory.findLast(t => t.action === 'Buy' && !t.closed);
+          let pnl = 0;
+          if (entry) {
+            pnl = (price - entry.price) * qty;
+            entry.closed = true;
+          }
+          state.tradeHistory.push({
+            time: new Date().toLocaleTimeString(),
+            action: 'Sell',
+            price: price,
+            qty: qty,
+            pnl: pnl
+          });
+          setMessage(`Sold ${qty} @ $${price.toFixed(2)}`);
+        } else {
+          setMessage('Not enough shares.');
+        }
+      }
+      updateScoreboard();
+      updateTradeHistory();
+    }
+
+    function closePosition() {
+      if (!state.running || state.paused || !state.market.isOpen) return;
+      if (state.position > 0) {
+        placeOrder('sell');
+      } else {
+        setMessage('No open position to close.');
+      }
+    }
+
+    // ===== UI Update Functions =====
+    function updateScoreboard() {
+      document.getElementById('cash').textContent = state.player.cash.toFixed(2);
+      document.getElementById('position').textContent = state.position;
+      const pnl = state.position * (state.market.currentPrice - MEAN_PRICE);
+      document.getElementById('pnl').textContent = pnl.toFixed(2);
+      document.getElementById('bestScore').textContent = state.player.bestScore.toFixed(2);
+      // Show position status (short, long, flat)
+      let posStatus = 'flat';
+      if (state.position > 0) posStatus = 'long';
+      else if (state.position < 0) posStatus = 'short';
+      let posElem = document.getElementById('positionStatus');
+      if (!posElem) {
+        posElem = document.createElement('span');
+        posElem.id = 'positionStatus';
+        document.querySelector('.scoreboard').appendChild(document.createTextNode(' | '));
+        document.querySelector('.scoreboard').appendChild(posElem);
+      }
+      posElem.textContent = `Position: ${posStatus}`;
+    }
+
+    function updateTradeHistory() {
+      const tbody = document.getElementById('tradeTableBody');
+      tbody.innerHTML = '';
+      for (const t of state.tradeHistory) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t.time}</td><td>${t.action}</td><td>$${t.price.toFixed(2)}</td><td>${t.qty}</td><td>${t.pnl ? t.pnl.toFixed(2) : ''}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function setMessage(msg) {
+      document.getElementById('message').textContent = msg;
+    }
+
+    // ===== Chart Rendering =====
+    function updateChart() {
+      const canvas = document.getElementById('priceChart');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      // Chart margins
+      const margin = { left: 40, right: 10, top: 10, bottom: 30 };
+      const chartW = canvas.width - margin.left - margin.right;
+      const chartH = canvas.height - margin.top - margin.bottom;
+      // Fixed x-axis: round time
+      const totalTime = state.roundLength * 1000;
+      const startTime = state.startTime || Date.now();
+      const endTime = startTime + totalTime;
+      // Y-axis: price range
+      const minPrice = 80, maxPrice = 120;
+      // Draw y-axis labels
+      ctx.fillStyle = '#aaa';
+      ctx.font = '12px system-ui';
+      for (let p = minPrice; p <= maxPrice; p += 10) {
+        const y = margin.top + chartH - ((p - minPrice) / (maxPrice - minPrice)) * chartH;
+        ctx.fillText(`$${p}`, 2, y + 4);
+        ctx.beginPath();
+        ctx.strokeStyle = '#333';
+        ctx.moveTo(margin.left - 2, y);
+        ctx.lineTo(canvas.width - margin.right, y);
+        ctx.stroke();
+      }
+      // Draw x-axis (fixed)
+      ctx.strokeStyle = '#aaa';
+      ctx.beginPath();
+      ctx.moveTo(margin.left, canvas.height - margin.bottom);
+      ctx.lineTo(canvas.width - margin.right, canvas.height - margin.bottom);
+      ctx.stroke();
+      // Draw price curve
+      const data = state.market.priceHistory;
+      if (data.length < 2) return;
+      ctx.strokeStyle = '#2d8cff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < data.length; i++) {
+        // Map time to x (fixed axis)
+        const t = data[i].time - startTime;
+        const x = margin.left + Math.max(0, Math.min(chartW, (t / totalTime) * chartW));
+        // Map price to y
+        const y = margin.top + chartH - ((data[i].price - minPrice) / (maxPrice - minPrice)) * chartH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      // Draw open position price line (if any)
+      if (state.position > 0) {
+        ctx.strokeStyle = '#ffb347';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        // Use MEAN_PRICE as entry for demo; in full app, track actual entry
+        const entryPrice = MEAN_PRICE;
+        const y = margin.top + chartH - ((entryPrice - minPrice) / (maxPrice - minPrice)) * chartH;
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(canvas.width - margin.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    // ===== Initialize UI =====
+    updateScoreboard();
+    updateChart();
+    updateTradeHistory();
+    setMessage('Ready. Click Start to play!');
+  </script>
+</body>
+</html>

@@ -22,10 +22,10 @@ description: "Task list for GPT41 Market Challenge feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create base static scaffold in index.html
-- [ ] T002 Lay out initial HTML structure and placeholder UI in index.html
-- [ ] T003 [P] Add base CSS styles inline in index.html
-- [ ] T004 [P] Add base JS script tag in index.html
+- [X] T001 Create base static scaffold in index.html
+- [X] T002 Lay out initial HTML structure and placeholder UI in index.html
+- [X] T003 [P] Add base CSS styles inline in index.html
+- [X] T004 [P] Add base JS script tag in index.html
 
 ---
 
@@ -33,21 +33,21 @@ description: "Task list for GPT41 Market Challenge feature implementation"
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-- [ ] T005 Implement data model (Player, Order, Market, Game State) in index.html
-- [ ] T006 Implement simulation engine (mean-reverting stochastic process) in index.html
-- [ ] T007 [P] Implement localStorage best score persistence in index.html
-- [ ] T008 [P] Implement basic UI event wiring (button click handlers) in index.html
+- [X] T005 Implement data model (Player, Order, Market, Game State) in index.html
+- [X] T006 Implement simulation engine (mean-reverting stochastic process) in index.html
+- [X] T007 [P] Implement localStorage best score persistence in index.html
+- [X] T008 [P] Implement basic UI event wiring (button click handlers) in index.html
 
 ---
 
 ## Phase 3: User Story 1 - Trade and Score (P1)
 
-**Goal**: Timed trading round, buy/sell, score maximization
-**Independent Test**: Complete a round, verify trades, P&L, and scores are tracked and displayed
+**Goal**: Timed trading round, buy/sell, score maximization, improved chart rendering
+**Independent Test**: Complete a round, verify trades, P&L, scores, and chart improvements (fixed x-axis, y-axis price labels, position status) are tracked and displayed
 
 - [ ] T009 [US1] Implement round timer and state transitions in index.html
 - [ ] T010 [US1] Implement buy/sell/close logic and trade history table in index.html
-- [ ] T011 [US1] Implement live price chart with open position price line in index.html
+- [ ] T011 [US1] Implement live price chart with open position price line, fixed x-axis, y-axis price labels, and position status display in index.html
 - [ ] T012 [US1] Implement score calculation and display (realized/unrealized P&L, best score) in index.html
 - [ ] T013 [US1] Handle round end, update best score, and reset state in index.html
 

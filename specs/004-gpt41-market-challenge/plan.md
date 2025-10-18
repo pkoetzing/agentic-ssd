@@ -9,7 +9,7 @@ ios/ or android/
 
 ## Summary
 
-Build a browser-based simulation game for intraday trading using a single static HTML file. All logic, styles, and markup are embedded. The app uses vanilla JavaScript, HTML5, and CSS3, with `<canvas>` for charting and `localStorage` for best score persistence. No external dependencies or frameworks are allowed.
+Build a browser-based simulation game for intraday trading using a single static HTML file. All logic, styles, and markup are embedded. The app uses vanilla JavaScript, HTML5, and CSS3, with `<canvas>` for charting and `localStorage` for best score persistence. No external dependencies or frameworks are allowed. Chart rendering now includes a fixed x-axis, price labels on the y-axis, and position status display per latest implementation.
 
 ## Technical Context
 
@@ -19,7 +19,7 @@ Build a browser-based simulation game for intraday trading using a single static
 **Testing**: Manual browser checklist (per constitution)  
 **Target Platform**: Evergreen browsers (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+)  
 **Project Type**: single-page static web app  
-**Performance Goals**: Smooth chart updates (target 60 fps), UI response <100ms, round completion <5 min  
+**Performance Goals**: Smooth chart updates (target 60 fps), UI response <100ms, round completion <5 min. Chart must maintain a fixed x-axis, display price labels on the y-axis, and show position status in the scoreboard.
 **Constraints**: CSS ≤ 50 KB (unminified), JS ≤ 30 KB (unminified), no build tools, no frameworks, no server code  
 **Scale/Scope**: Single HTML file, no backend, no multi-page navigation
 
@@ -50,7 +50,7 @@ specs/004-gpt41-market-challenge/
 index.html  # All logic, styles, and markup embedded
 ```
 
-**Structure Decision**: Single static HTML file (`index.html`) in repo root, with all code and styles inline. No additional directories or assets required per constitution.
+**Structure Decision**: Single static HTML file (`index.html`) in repo root, with all code and styles inline. Chart rendering improvements (fixed x-axis, y-axis price labels, position status) are implemented inline. No additional directories or assets required per constitution.
 
 ## Complexity Tracking
 
