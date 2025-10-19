@@ -21,10 +21,10 @@ Non-negotiable, governing principles and development guidelines for the project.
 
 ### spec.md
 
-Create a separate specification file for each feature or user story. 
+Create a new feature branch
+and a separate feature subfolder within the specs folder.
 Define what to build, requirements and user stories. 
 No technical details, just business logic.
-**Creates a new feature branch.**
 
 ```
 /speckit.spec
@@ -45,33 +45,27 @@ Actionable task list for implementation
 ```
 /speckit.task
 ```
-### implement
-
-Execute all tasks to build the feature according to the plan.
-
-```
-/speckit.implement
-```
-
 
 ## Helper Scripts
 
-### /speckit.clarify
+### /speckit.clarify (optional)
 
 Clarify underspecified areas, must be run before /speckit.plan
 
-### /speckit.analyze
+### /speckit.analyze (optional)
 
 Check cross-artifact consistency & coverage analysis, 
 run after /speckit.task, before /speckit.implement
 
-### /speckit.checklist
+### /speckit.checklist (optional)
 
 Generate custom quality checklists that validate requirements completeness, 
 clarity, and consistency
 
+### /speckit.implement
 
----
+Execute all tasks to build the feature according to the plan.
+
 
 ### Copilot prompts and instructions
 
