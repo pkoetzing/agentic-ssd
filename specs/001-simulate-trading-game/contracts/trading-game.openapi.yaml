@@ -1,0 +1,210 @@
+openapi: 3.1.0
+info:
+  title: Intraday Trading Timing Game (Client Command API)
+  version: 0.1.0
+  description: |
+    Virtual endpoints that describe the client-side commands the single-page app executes.
+    No HTTP transport is planned; the schema guards the shape of in-memory requests and responses.
+servers:
+  - url: http://localhost/mock
+paths:
+  /session:
+    post:
+      summary: Initialize a new game session.
+      operationId: startSession
+      description: Begins a timed session with a fresh score and empty trade ledger.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartSessionRequest'
+      responses:
+        '200':
+          description: Session successfully started.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+  /trade:
+    post:
+      summary: Execute a buy or sell action for the active session.
+      operationId: executeTrade
+      description: Locks the trade to the most recent tick and updates score when closing positions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TradeRequest'
+      responses:
+        '200':
+          description: Trade accepted and state updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionState'
+        '409':
+          description: Trade rejected because position constraints were violated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /summary:
+    get:
+      summary: Retrieve the completed session summary once a session ends.
+      operationId: getSummary
+      description: Provides the trade ledger and aggregate stats for the most recent session.
+      responses:
+        '200':
+          description: Summary generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionSummary'
+        '425':
+          description: Session still active; summary not yet available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    StartSessionRequest:
+      type: object
+      required:
+        - durationSeconds
+        - initialPrice
+      properties:
+        durationSeconds:
+          type: integer
+          minimum: 60
+          maximum: 600
+          example: 240
+        initialPrice:
+          type: number
+          minimum: 1
+          example: 100.25
+    TradeRequest:
+      type: object
+      required:
+        - action
+      properties:
+        action:
+          type: string
+          enum: [buy, sell]
+        timestamp:
+          type: integer
+          description: Unix epoch ms generated when the player clicks.
+        price:
+          type: number
+          description: Captured tick price at the moment of the action.
+    SessionState:
+      type: object
+      required:
+        - sessionId
+        - status
+        - timeRemaining
+        - priceHistory
+        - trades
+        - score
+      properties:
+        sessionId:
+          type: string
+        status:
+          type: string
+          enum: [pending, active, ended]
+        timeRemaining:
+          type: integer
+          description: Seconds left in the session.
+        priceHistory:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceTick'
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trade'
+        score:
+          type: number
+          description: Cumulative realized profit/loss.
+        openPosition:
+          $ref: '#/components/schemas/OpenPosition'
+    SessionSummary:
+      type: object
+      required:
+        - sessionId
+        - trades
+        - finalScore
+        - bestTradeMargin
+      properties:
+        sessionId:
+          type: string
+        finalScore:
+          type: number
+        trades:
+          type: array
+          items:
+            $ref: '#/components/schemas/Trade'
+        bestTradeMargin:
+          type: number
+        tradeCount:
+          type: integer
+        durationSeconds:
+          type: integer
+    PriceTick:
+      type: object
+      required:
+        - timestamp
+        - price
+        - direction
+      properties:
+        timestamp:
+          type: integer
+        price:
+          type: number
+        direction:
+          type: string
+          enum: [up, down, flat]
+        percentChange:
+          type: number
+    Trade:
+      type: object
+      required:
+        - id
+        - type
+        - timestamp
+        - price
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [buy, sell]
+        timestamp:
+          type: integer
+        price:
+          type: number
+        profitLoss:
+          type: number
+          description: Present when trade type is `sell`.
+    OpenPosition:
+      type: object
+      required:
+        - buyPrice
+        - timestamp
+      properties:
+        buyPrice:
+          type: number
+        timestamp:
+          type: integer
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
