@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Intraday Trading Timing Game - Practice your timing skills with simulated price movements">
+    <title>Trading Timing Game</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Trading Timing Game</h1>
+            <div id="session-info" class="session-info">
+                <div class="timer">
+                    <span class="label">Time Remaining:</span>
+                    <span id="timer-display" class="timer-display">--:--</span>
+                </div>
+                <div class="score">
+                    <span class="label">Score:</span>
+                    <span id="score-display" class="score-display">$0.00</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section id="chart-section" class="chart-section">
+                <h2>Price Chart</h2>
+                <div class="chart-container">
+                    <canvas id="price-chart" aria-label="Price movement chart showing real-time price updates"></canvas>
+                    <div id="price-tooltip" class="price-tooltip" role="tooltip" aria-live="polite"></div>
+                </div>
+                <div id="current-price" class="current-price">
+                    <span class="label">Current Price:</span>
+                    <span id="price-value" class="price-value">$---.--</span>
+                    <span id="price-change" class="price-change"></span>
+                </div>
+            </section>
+
+            <section id="controls-section" class="controls-section">
+                <h2>Trade Controls</h2>
+                <div id="position-status" class="position-status">
+                    <p id="position-text" aria-live="polite">No active position</p>
+                </div>
+                <div class="button-group">
+                    <button id="buy-button" class="btn btn-buy" aria-label="Buy at current price">
+                        Buy
+                    </button>
+                    <button id="sell-button" class="btn btn-sell" disabled aria-label="Sell at current price">
+                        Sell
+                    </button>
+                </div>
+                <div class="actions">
+                    <button id="start-button" class="btn btn-primary">
+                        Start Session
+                    </button>
+                </div>
+            </section>
+
+            <section id="summary-section" class="summary-section hidden">
+                <h2>Session Summary</h2>
+                <div class="summary-stats">
+                    <div class="stat">
+                        <span class="stat-label">Final Score:</span>
+                        <span id="final-score" class="stat-value">$0.00</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Total Trades:</span>
+                        <span id="trade-count" class="stat-value">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Best Trade:</span>
+                        <span id="best-trade" class="stat-value">$0.00</span>
+                    </div>
+                </div>
+                <div class="trade-ledger">
+                    <h3>Trade History</h3>
+                    <table id="trade-table" aria-label="Trade history table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>P/L</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trade-ledger-body">
+                            <!-- Trade rows populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                <button id="new-session-button" class="btn btn-primary">
+                    Start New Session
+                </button>
+            </section>
+        </main>
+
+        <footer>
+            <p>Practice trading timing with simulated price movements. No real money involved.</p>
+        </footer>
+    </div>
+
+    <script src="scripts/chart.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+</html>

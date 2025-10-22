@@ -81,7 +81,7 @@ dist
 
 # Gatsby files
 .cache/
-public
+# public - COMMENTED OUT: we use public/ for static site hosting
 
 # vuepress build output
 .vuepress/dist
