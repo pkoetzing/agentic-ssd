@@ -31,7 +31,7 @@
             this.ctx = null;
             this.priceHistory = [];
             this.hoveredPoint = null;
-            
+
             if (this.canvas) {
                 this.ctx = this.canvas.getContext('2d');
                 this.setupCanvas();
@@ -45,7 +45,7 @@
             this.canvas.width = rect.width * window.devicePixelRatio;
             this.canvas.height = rect.height * window.devicePixelRatio;
             this.ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-            
+
             // Store display dimensions
             this.width = rect.width;
             this.height = rect.height;
@@ -75,7 +75,7 @@
 
             // Find closest point to mouse
             const point = this.findClosestPoint(x, y);
-            
+
             if (point && this.isNearPoint(x, y, point.x, point.y)) {
                 this.showTooltip(point, event.clientX, event.clientY);
             } else {
@@ -116,7 +116,7 @@
 
             const tick = point.tick;
             const changeSymbol = tick.percentChange >= 0 ? '+' : '';
-            
+
             this.tooltip.innerHTML = `
                 <div><strong>Price:</strong> $${tick.price.toFixed(2)}</div>
                 <div><strong>Change:</strong> ${changeSymbol}${tick.percentChange.toFixed(2)}%</div>
@@ -148,7 +148,7 @@
                 const now = ticks[ticks.length - 1]?.timestamp || 0;
                 return (now - tick.timestamp) <= CHART_CONFIG.historyDuration;
             });
-            
+
             this.render();
         }
 
@@ -171,10 +171,10 @@
             const prices = this.priceHistory.map(t => t.price);
             const min = Math.min(...prices);
             const max = Math.max(...prices);
-            
+
             // Add 10% padding to top and bottom
             const padding = (max - min) * 0.1 || 1;
-            
+
             return {
                 min: min - padding,
                 max: max + padding
@@ -183,12 +183,12 @@
 
         getPointCoordinates(tick, index, chartArea) {
             const priceRange = this.getPriceRange();
-            const timeRange = this.priceHistory.length > 1 
-                ? this.priceHistory.length - 1 
+            const timeRange = this.priceHistory.length > 1
+                ? this.priceHistory.length - 1
                 : 1;
 
             const x = chartArea.left + (index / timeRange) * chartArea.width;
-            const y = chartArea.bottom - 
+            const y = chartArea.bottom -
                 ((tick.price - priceRange.min) / (priceRange.max - priceRange.min)) * chartArea.height;
 
             return { x, y };
@@ -240,7 +240,7 @@
             const gridLines = 5;
             for (let i = 0; i <= gridLines; i++) {
                 const y = chartArea.top + (chartArea.height / gridLines) * i;
-                
+
                 this.ctx.beginPath();
                 this.ctx.moveTo(chartArea.left, y);
                 this.ctx.lineTo(chartArea.right, y);
@@ -251,7 +251,7 @@
             const timeLines = 4;
             for (let i = 0; i <= timeLines; i++) {
                 const x = chartArea.left + (chartArea.width / timeLines) * i;
-                
+
                 this.ctx.beginPath();
                 this.ctx.moveTo(x, chartArea.top);
                 this.ctx.lineTo(x, chartArea.bottom);
@@ -266,7 +266,7 @@
             // Y-axis labels (prices)
             const priceSteps = 5;
             for (let i = 0; i <= priceSteps; i++) {
-                const price = priceRange.min + 
+                const price = priceRange.min +
                     ((priceRange.max - priceRange.min) / priceSteps) * i;
                 const y = chartArea.bottom - (chartArea.height / priceSteps) * i;
 
@@ -302,7 +302,7 @@
             // Axis lines
             this.ctx.strokeStyle = CHART_CONFIG.axisColor;
             this.ctx.lineWidth = 2;
-            
+
             // Y-axis
             this.ctx.beginPath();
             this.ctx.moveTo(chartArea.left, chartArea.top);
@@ -325,10 +325,10 @@
             this.ctx.lineCap = 'round';
 
             this.ctx.beginPath();
-            
+
             this.priceHistory.forEach((tick, index) => {
                 const point = this.getPointCoordinates(tick, index, chartArea);
-                
+
                 if (index === 0) {
                     this.ctx.moveTo(point.x, point.y);
                 } else {
@@ -342,7 +342,7 @@
         drawPoints(chartArea) {
             this.priceHistory.forEach((tick, index) => {
                 const point = this.getPointCoordinates(tick, index, chartArea);
-                
+
                 this.ctx.fillStyle = CHART_CONFIG.pointColor;
                 this.ctx.beginPath();
                 this.ctx.arc(

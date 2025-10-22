@@ -42,10 +42,10 @@
         start() {
             this.status = 'active';
             this.timeRemaining = this.durationSeconds;
-            
+
             // Generate initial price tick
             this.generatePriceTick();
-            
+
             // Start price tick generation
             this.tickTimer = setInterval(() => {
                 this.generatePriceTick();
@@ -54,11 +54,11 @@
             // Start countdown timer
             this.countdownTimer = setInterval(() => {
                 this.timeRemaining--;
-                
+
                 if (this.timeRemaining <= 0) {
                     this.end();
                 }
-                
+
                 this.updateUI();
             }, 1000);
 
@@ -67,22 +67,22 @@
 
         generatePriceTick() {
             const timestamp = Date.now() - this.startedAt.getTime();
-            
+
             // Calculate random price change with volatility
             const changePercent = (Math.random() - 0.5) * 2 * GAME_CONFIG.priceVolatility;
             let newPrice = this.currentPrice * (1 + changePercent);
-            
+
             // Clamp price to min/max bounds
             newPrice = Math.max(GAME_CONFIG.minPrice, Math.min(GAME_CONFIG.maxPrice, newPrice));
-            
+
             // Determine direction
             let direction = 'flat';
             let percentChange = 0;
-            
+
             if (this.priceHistory.length > 0) {
                 const previousPrice = this.currentPrice;
                 percentChange = ((newPrice - previousPrice) / previousPrice) * 100;
-                
+
                 if (percentChange > 0.01) {
                     direction = 'up';
                 } else if (percentChange < -0.01) {
@@ -219,7 +219,7 @@
             if (timerDisplay) {
                 const minutes = Math.floor(this.timeRemaining / 60);
                 const seconds = this.timeRemaining % 60;
-                timerDisplay.textContent = 
+                timerDisplay.textContent =
                     `${minutes}:${seconds.toString().padStart(2, '0')}`;
             }
 
@@ -234,12 +234,12 @@
             // Update position status
             const positionStatus = document.getElementById('position-status');
             const positionText = document.getElementById('position-text');
-            
+
             if (positionStatus && positionText) {
                 if (this.openPosition) {
                     positionStatus.classList.add('active');
                     const currentPL = this.currentPrice - this.openPosition.buyPrice;
-                    positionText.textContent = 
+                    positionText.textContent =
                         `Position: Long @ $${this.openPosition.buyPrice.toFixed(2)} ` +
                         `(P/L: $${currentPL.toFixed(2)})`;
                 } else {
@@ -292,7 +292,7 @@
 
                 this.trades.forEach(trade => {
                     const row = document.createElement('tr');
-                    
+
                     const timeCell = document.createElement('td');
                     timeCell.textContent = this.formatTimestamp(trade.timestamp);
                     row.appendChild(timeCell);
