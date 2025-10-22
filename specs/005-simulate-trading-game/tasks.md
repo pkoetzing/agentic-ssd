@@ -1,6 +1,6 @@
 # Tasks: Intraday Trading Timing Game
 
-**Input**: Design documents from `/specs/001-simulate-trading-game/`
+**Input**: Design documents from `/specs/005-simulate-trading-game/`
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
 **Verification**: Follow the manual browser checklist defined in plan.md. Automated tests are out of scope unless the constitution is amended.
@@ -50,7 +50,7 @@
 
 ### Manual Verification for User Story 1 (REQUIRED)
 
-- [ ] T010 [US1] Run the manual browser checklist in specs/001-simulate-trading-game/quickstart.md and record pass/fail notes in plan.md.
+- [ ] T010 [US1] Run the manual browser checklist in specs/005-simulate-trading-game/quickstart.md and record pass/fail notes in plan.md.
 
 ### Implementation for User Story 1
 
@@ -114,7 +114,7 @@
 - [X] T027 Optimize canvas rendering performance in scripts/chart.js for smooth updates
 - [X] T028 Add error handling for edge cases in scripts/app.js (rapid clicks, timer edge)
 - [X] T029 [P] Validate against constitution constraints (JS/CSS size, no external deps)
-- [X] T030 Update specs/001-simulate-trading-game/quickstart.md with final deployment notes
+- [X] T030 Update specs/005-simulate-trading-game/quickstart.md with final deployment notes
 
 ---
 
@@ -155,7 +155,7 @@
 
 ```bash
 # Run manual verification steps for User Story 1:
-Task: "Run the manual browser checklist in specs/001-simulate-trading-game/quickstart.md and record pass/fail notes in plan.md."
+Task: "Run the manual browser checklist in specs/005-simulate-trading-game/quickstart.md and record pass/fail notes in plan.md."
 
 # Launch implementation tasks for User Story 1 together:
 Task: "Implement buy action in scripts/app.js to record position and lock further buys"

@@ -1,6 +1,6 @@
 # Feature Specification: Intraday Trading Timing Game
 
-**Feature Branch**: `001-simulate-trading-game`  
+**Feature Branch**: `005-simulate-trading-game`  
 **Created**: 2025-10-21  
 **Status**: Draft  
 **Input**: User description: "A time-based game where users try to \"buy low, sell high\" based on simulated spot prices. A price chart updates every few seconds. User clicks \"Buy\" or \"Sell\" at any time. Score based on profit margin. Demonstrates volatility and timing in intraday trading."

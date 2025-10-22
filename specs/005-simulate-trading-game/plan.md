@@ -1,7 +1,7 @@
 # Implementation Plan: Intraday Trading Timing Game
 
-**Branch**: `001-simulate-trading-game` | **Date**: 2025-10-21 | **Spec**: [specs/001-simulate-trading-game/spec.md](specs/001-simulate-trading-game/spec.md)
-**Input**: Feature specification from `/specs/001-simulate-trading-game/spec.md`
+**Branch**: `005-simulate-trading-game` | **Date**: 2025-10-21 | **Spec**: [specs/005-simulate-trading-game/spec.md](specs/005-simulate-trading-game/spec.md)
+**Input**: Feature specification from `/specs/005-simulate-trading-game/spec.md`
 
 **Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
