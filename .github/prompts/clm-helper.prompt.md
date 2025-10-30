@@ -27,3 +27,39 @@ This clears the downloaded-file (Zone.Identifier) block on every script in `.spe
 - Prefer hashtables and indexer access (`$h['KEY']`) over property access on
 complex objects that may be PSCustomObject.
 - Keep changes small and reversible; add compatibility paths rather than remove  original implementations.
+
+## Handling the InternalPSCustomObject conversion error
+
+- If you see an error like:
+
+	"Cannot convert value to type 'System.Management.Automation.LanguagePrimitives+InternalPSCustomObject'. Only core types are supported in this language mode."
+
+	then the script is creating or returning a PSCustomObject (or relying on implicit conversions) which is not allowed in CLM. Recommended minimal fixes:
+
+	- Change functions that return complex PSCustomObject values to return plain hashtables instead. Example: replace `[PSCustomObject]@{ ... }` with `@{ ... }`.
+	- Update callers to use indexer access (`$h['KEY']`) instead of property access (`$h.KEY`). This avoids attempts to coerce the hashtable into an InternalPSCustomObject in the caller's scope.
+	- Avoid pipeline conversions that implicitly create PSCustomObject instances. When JSON output is required, pipe a hashtable to `ConvertTo-Json -Depth <n>` rather than converting PSCustomObject instances.
+	- Keep changes minimal and add comments near each change explaining the CLM rationale.
+
+## Post-edit verification (safe)
+
+- After applying edits, run a non-destructive verification that checks the edited scripts load under CLM without producing the InternalPSCustomObject error. Follow these rules:
+
+	1. DO NOT run scripts that modify system state. Only dot-source or execute them in a safe mode that doesn't perform writes.
+	2. Run `check-prerequisites.ps1` (dot-source or invoke) to ensure the common helpers and JSON output paths do not trigger CLM conversion errors.
+		 - It's acceptable and expected in many contexts for `check-prerequisites.ps1` to emit: "ERROR: Feature directory not found: <path>" when the repo lacks feature directories. Treat that specific message as non-blocking — it indicates the script ran but the working repo doesn't have a feature scaffold yet.
+		 - Treat any runtime error that mentions "InternalPSCustomObject" or other non-core-type conversion messages as a failure requiring edits.
+
+	3. Example safe verification sequence (for a reviewer or agent):
+
+		 - Ensure scripts unblocked (MUST RUN step above).
+		 - In PowerShell session, dot-source `check-prerequisites.ps1` and capture errors; do not allow further scripts to make changes.
+
+			 Example (conceptual, do not run destructive commands):
+
+			 powershell -NoProfile -Command \
+				 "try { . '.specify/scripts/powershell/check-prerequisites.ps1'; Write-Output 'OK' } catch { Write-Output $_.Exception.Message; exit 1 }"
+
+		 - If the output contains the specific 'Feature directory not found' message, consider verification successful for CLM purposes. If the output contains 'InternalPSCustomObject' or similar conversion errors, revert or fix as described above and re-run verification.
+
+	4. Document the verification outcome (pass / acceptable 'feature dir not found' / fail with conversion error) alongside the applied edits.

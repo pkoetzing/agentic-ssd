@@ -98,7 +98,7 @@ function Get-FeaturePathsEnv {
     $hasGit = Test-HasGit
     $featureDir = Get-FeatureDir -RepoRoot $repoRoot -Branch $currentBranch
 
-    # Return hashtable instead of PSCustomObject for CLM compatibility
+    # Return a plain hashtable (core type) so scripts remain compatible with PowerShell CLM
     @{
         REPO_ROOT     = $repoRoot
         CURRENT_BRANCH = $currentBranch

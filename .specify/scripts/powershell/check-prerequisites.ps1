@@ -59,6 +59,7 @@ EXAMPLES:
 # Get feature paths and validate branch
 $paths = Get-FeaturePathsEnv
 
+# Use hashtable indexer access for CLM compatibility
 if (-not (Test-FeatureBranch -Branch $paths['CURRENT_BRANCH'] -HasGit:$paths['HAS_GIT'])) {
     exit 1
 }
@@ -66,7 +67,6 @@ if (-not (Test-FeatureBranch -Branch $paths['CURRENT_BRANCH'] -HasGit:$paths['HA
 # If paths-only mode, output paths and exit (support combined -Json -PathsOnly)
 if ($PathsOnly) {
     if ($Json) {
-        # Use hashtable instead of PSCustomObject for CLM compatibility
         @{
             REPO_ROOT    = $paths['REPO_ROOT']
             BRANCH       = $paths['CURRENT_BRANCH']
@@ -74,7 +74,7 @@ if ($PathsOnly) {
             FEATURE_SPEC = $paths['FEATURE_SPEC']
             IMPL_PLAN    = $paths['IMPL_PLAN']
             TASKS        = $paths['TASKS']
-        } | ConvertTo-Json -Compress
+        } | ConvertTo-Json -Depth 3 -Compress
     } else {
         Write-Output "REPO_ROOT: $($paths['REPO_ROOT'])"
         Write-Output "BRANCH: $($paths['CURRENT_BRANCH'])"
@@ -127,14 +127,14 @@ if ($IncludeTasks -and (Test-Path $paths['TASKS'])) {
 
 # Output results
 if ($Json) {
-    # JSON output - use hashtable instead of PSCustomObject for CLM compatibility
+    # JSON output (use hashtable + explicit depth for CLM/PS5.1 compatibility)
     @{
         FEATURE_DIR = $paths['FEATURE_DIR']
         AVAILABLE_DOCS = $docs
-    } | ConvertTo-Json -Compress
+    } | ConvertTo-Json -Depth 3 -Compress
 } else {
     # Text output
-    Write-Output "FEATURE_DIR:$($paths['FEATURE_DIR'])"
+    Write-Output "FEATURE_DIR:$($paths.FEATURE_DIR)"
     Write-Output "AVAILABLE_DOCS:"
 
     # Show status of each potential document

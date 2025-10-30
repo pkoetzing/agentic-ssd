@@ -4,7 +4,11 @@
 
 https://github.com/github/spec-kit
 
-Installed release: [spec-kit-0.0.69](https://github.com/github/spec-kit/releases/download/v0.0.69/spec-kit-template-copilot-ps-v0.0.69.zip)
+### Install Spec Kit CLI
+
+```powershell
+uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git
+```
 
 Run clm-helper.prompt.md after every update to unblock downloaded .ps1 files 
 and make them compatible with powershell's contrained language mode.
@@ -81,9 +85,3 @@ actices that apply to specific file patterns or entire projects
 - `Awesome Chat Modes` - Specialized AI personas and conversation modes for different roles and contexts
 
 - `Awesome Collections` - Curated collections of related prompts, instructions, and chat modes organized around specific themes and workflows
-
-## Alternative spec driven development tools
-
-- OpenSpec: https://github.com/Fission-AI/OpenSpec
-- Amazon Kiro: https://kiro.dev/
-

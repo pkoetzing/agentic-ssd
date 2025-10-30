@@ -23,7 +23,7 @@ if ($Help) {
 # Get all paths and variables from common functions
 $paths = Get-FeaturePathsEnv
 
-# Check if we're on a proper feature branch (only for git repos)
+# Use hashtable indexer access for CLM-safe behavior
 if (-not (Test-FeatureBranch -Branch $paths['CURRENT_BRANCH'] -HasGit $paths['HAS_GIT'])) {
     exit 1
 }
@@ -44,15 +44,13 @@ if (Test-Path $template) {
 
 # Output results
 if ($Json) {
-    # Use hashtable instead of PSCustomObject for CLM compatibility
-    $result = @{
+    @{
         FEATURE_SPEC = $paths['FEATURE_SPEC']
         IMPL_PLAN = $paths['IMPL_PLAN']
         SPECS_DIR = $paths['FEATURE_DIR']
         BRANCH = $paths['CURRENT_BRANCH']
         HAS_GIT = $paths['HAS_GIT']
-    }
-    $result | ConvertTo-Json -Compress
+    } | ConvertTo-Json -Depth 3 -Compress
 } else {
     Write-Output "FEATURE_SPEC: $($paths['FEATURE_SPEC'])"
     Write-Output "IMPL_PLAN: $($paths['IMPL_PLAN'])"
