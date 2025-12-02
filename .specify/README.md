@@ -3,11 +3,18 @@
 ### Spec Kit
 
 https://github.com/github/spec-kit
+https://github.com/github/spec-kit/blob/main/docs/upgrade.md
 
-### Install Spec Kit CLI
+### Install/Update Spec Kit CLI
 
-```powershell
+```pwsh
 uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git
+```
+
+### Install/Update Spec Kit in Repository
+
+```pwsh
+specify init --here --force --ai copilot
 ```
 
 Run clm-helper.prompt.md after every update to unblock downloaded .ps1 files 
