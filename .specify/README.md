@@ -17,7 +17,7 @@ uv tool install specify-cli --force --from git+https://github.com/github/spec-ki
 specify init --here --force --ai copilot
 ```
 
-Run clm-helper.prompt.md after every update to unblock downloaded .ps1 files 
+Run /clm-helper.prompt.md after every update to unblock downloaded .ps1 files 
 and make them compatible with powershell's contrained language mode.
 
 ## Artifacts

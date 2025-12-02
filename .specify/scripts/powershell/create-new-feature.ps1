@@ -310,7 +310,8 @@ if (Test-Path $template) {
 $env:SPECIFY_FEATURE = $branchName
 
 if ($Json) {
-    $obj = [PSCustomObject]@{ 
+    # CLM: Use hashtable for JSON conversion
+    $obj = @{ 
         BRANCH_NAME = $branchName
         SPEC_FILE = $specFile
         FEATURE_NUM = $featureNum

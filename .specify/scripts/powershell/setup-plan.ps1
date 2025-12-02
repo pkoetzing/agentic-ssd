@@ -44,7 +44,8 @@ if (Test-Path $template) {
 
 # Output results
 if ($Json) {
-    $result = [PSCustomObject]@{ 
+    # CLM: Use hashtable for JSON conversion
+    $result = @{ 
         FEATURE_SPEC = $paths.FEATURE_SPEC
         IMPL_PLAN = $paths.IMPL_PLAN
         SPECS_DIR = $paths.FEATURE_DIR
