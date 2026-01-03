@@ -1,6 +1,6 @@
 # Agentic Coding with Specification
 
-### Spec Kit
+## Spec Kit
 
 https://github.com/github/spec-kit
 https://github.com/github/spec-kit/blob/main/docs/upgrade.md
@@ -10,6 +10,18 @@ https://github.com/github/spec-kit/blob/main/docs/upgrade.md
 ```pwsh
 uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git
 ```
+
+### Check version
+
+```pwsh
+specify version
+```
+
+| Property | Value |
+|---|---|
+| CLI Version | 0.0.22 |
+| Template Version | 0.0.90 |
+| Released | 2025-12-04 |
 
 ### Install/Update Spec Kit in Repository
 
@@ -26,7 +38,7 @@ and make them compatible with powershell's contrained language mode.
 
 Non-negotiable, governing principles and development guidelines for the project.
 
-```
+```text
 /speckit.constitution  
 ```
 
@@ -37,7 +49,7 @@ and a separate feature subfolder within the specs folder.
 Define what to build, requirements and user stories. 
 No technical details, just business logic.
 
-```
+```text
 /speckit.spec
 ```
 
@@ -76,7 +88,6 @@ clarity, and consistency
 ### /speckit.implement
 
 Execute all tasks to build the feature according to the plan.
-
 
 ### Copilot prompts and instructions
 
