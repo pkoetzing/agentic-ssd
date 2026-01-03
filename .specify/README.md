@@ -2,8 +2,8 @@
 
 ## Spec Kit
 
-https://github.com/github/spec-kit
-https://github.com/github/spec-kit/blob/main/docs/upgrade.md
+[spec-kit](https://github.com/github/spec-kit)
+[spec-kit upgrade guide](https://github.com/github/spec-kit/blob/main/docs/upgrade.md)
 
 ### Install/Update Spec Kit CLI
 
@@ -18,7 +18,7 @@ specify version
 ```
 
 | Property | Value |
-|---|---|
+| --- | --- |
 | CLI Version | 0.0.22 |
 | Template Version | 0.0.90 |
 | Released | 2025-12-04 |
@@ -29,8 +29,10 @@ specify version
 specify init --here --force --ai copilot
 ```
 
-Run /clm-helper.prompt.md after every update to unblock downloaded .ps1 files 
-and make them compatible with powershell's contrained language mode.
+Run /clm-helper.prompt.md after every update to unblock downloaded .ps1 files
+`powershell -NoProfile -Command "Get-ChildItem -Path '.specify\\scripts\\powershell\\*.ps1' | Unblock-File"`
+and make them compatible with powershell's contrained language mode by
+removing all PSCustomObject usages and implicitly replacing them with hashtables.
 
 ## Artifacts
 
@@ -46,7 +48,7 @@ Non-negotiable, governing principles and development guidelines for the project.
 
 Create a new feature branch
 and a separate feature subfolder within the specs folder.
-Define what to build, requirements and user stories. 
+Define what to build, requirements and user stories.
 No technical details, just business logic.
 
 ```text
@@ -57,7 +59,7 @@ No technical details, just business logic.
 
 Technical implementation plan with a chosen tech stack
 
-```
+```text
 /speckit.plan 
 ```
 
@@ -65,7 +67,7 @@ Technical implementation plan with a chosen tech stack
 
 Actionable task list for implementation
 
-```
+```text
 /speckit.task
 ```
 
@@ -77,12 +79,12 @@ Clarify underspecified areas, must be run before /speckit.plan
 
 ### /speckit.analyze (optional)
 
-Check cross-artifact consistency & coverage analysis, 
+Check cross-artifact consistency & coverage analysis,
 run after /speckit.task, before /speckit.implement
 
 ### /speckit.checklist (optional)
 
-Generate custom quality checklists that validate requirements completeness, 
+Generate custom quality checklists that validate requirements completeness,
 clarity, and consistency
 
 ### /speckit.implement
@@ -91,7 +93,7 @@ Execute all tasks to build the feature according to the plan.
 
 ### Copilot prompts and instructions
 
-https://github.com/github/awesome-copilot
+[awesome-copilot](https://github.com/github/awesome-copilot)
 
 A curated collection of prompts, instructions, and chat modes to supercharge your GitHub Copilot experience across different domains, languages, and use cases.
 
